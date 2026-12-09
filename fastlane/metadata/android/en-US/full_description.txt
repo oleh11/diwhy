@@ -1,0 +1,37 @@
+<b>DiWHY</b> is a free, open-source set of calculators for the jobs DIYers measure twice for. No account, no ads, no tracking, and it works fully offline.
+
+Pick from dropdowns, type only the measurements you actually have, and get the answer with a diagram that redraws as you change your choices.
+
+<b>Pipe cut (Viega ProPress copper)</b>
+<ul>
+<li>How much shorter to cut copper pipe between fittings, from the center-to-center distance</li>
+<li>90° and 45° elbows, couplings with a center stop, slip couplings, reducers, reducing elbows and tees (in the run or the branch)</li>
+<li>Shows the insertion depth to mark on the pipe before pressing</li>
+</ul>
+
+<b>Pipe repair</b>
+<ul>
+<li>Cutting out a damaged section? Measure the gap between the cut ends and get the length of the new piece for two slip couplings</li>
+<li>Step-by-step instructions and the shortest and longest piece that still works</li>
+</ul>
+
+<b>Wire gauge</b>
+<ul>
+<li>Smallest AWG for your load, voltage, distance and allowed voltage drop, from 12 V car, RV and solar wiring up to 240 V circuits</li>
+<li>Checked against NEC ampacity, copper or aluminum, with a 125% option for continuous loads</li>
+</ul>
+
+<b>Paint, concrete and tile</b>
+<ul>
+<li>Paint: gallons for a room, minus doors and windows, with coats and an optional ceiling</li>
+<li>Concrete: cubic yards and 40, 60 and 80 lb bag counts for slabs and footings</li>
+<li>Tile: tile and box counts with a waste factor, and a diagram that shades the cut tiles</li>
+</ul>
+
+<b>Good to know</b>
+<ul>
+<li>Fitting dimensions come from Viega's published ProPress tables. Other brands differ, so check their spec sheet</li>
+<li>Results are planning estimates. Electrical work depends on local code, so have a licensed electrician check mains and panel work</li>
+<li>The app requests no permissions and never sends data anywhere</li>
+<li>Open source under GPL-3.0-or-later</li>
+</ul>

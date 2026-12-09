@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PipeCalc from './components/PipeCalc';
 import WireCalc from './components/WireCalc';
 import RepairCalc from './components/RepairCalc';
@@ -15,8 +15,20 @@ const TABS = [
   { id: 'tile', label: 'Tile', view: <TileCalc /> },
 ] as const;
 
+type TabId = (typeof TABS)[number]['id'];
+
+/** Open on a given calculator with ?tab=wire (used for screenshots and shortcuts). */
+function initialTab(): TabId {
+  const wanted = new URLSearchParams(window.location.search).get('tab');
+  return TABS.find((t) => t.id === wanted)?.id ?? 'pipe';
+}
+
 export default function App() {
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('pipe');
+  const [tab, setTab] = useState<TabId>(initialTab);
+  // Keep the active tab visible in the scrolling tab strip.
+  useEffect(() => {
+    document.querySelector('.tabs .active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [tab]);
   const current = TABS.find((t) => t.id === tab)!;
   return (
     <div className="app">

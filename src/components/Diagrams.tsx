@@ -123,7 +123,7 @@ export function RepairDiagram({ gap, piece, single }: { gap: string; piece: stri
   const y = 70;
   const leftEnd = single ? 150 : 76, rightEnd = single ? 170 : 244;
   return (
-    <Svg h={140}>
+    <Svg h={150}>
       {/* old pipes, drawn dimmer */}
       <rect className="pipe old" x={0} y={y - 9} width={leftEnd} height={18} />
       <rect className="pipe old" x={rightEnd} y={y - 9} width={320 - rightEnd} height={18} />
@@ -141,9 +141,10 @@ export function RepairDiagram({ gap, piece, single }: { gap: string; piece: stri
       <DimH x1={leftEnd} x2={rightEnd} y={22} label={`Gap ${gap}`} />
       <line className="center" x1={leftEnd} y1={28} x2={leftEnd} y2={y - 20} />
       <line className="center" x1={rightEnd} y1={28} x2={rightEnd} y2={y - 20} />
-      {!single && <DimH x1={leftEnd + 8} x2={rightEnd - 8} y={118} label={`New piece ${piece}`} />}
-      <text x={leftEnd - 22} y={y + 36} className="small">{single ? '' : 'slip coupling'}</text>
-      <text x={single ? 160 : rightEnd + 22} y={y + 36} textAnchor={single ? 'middle' : 'end'} className="small">{single ? 'one slip coupling' : 'slip coupling'}</text>
+      {!single && <DimH x1={leftEnd + 8} x2={rightEnd - 8} y={132} label={`New piece ${piece}`} />}
+      {!single && <text x={leftEnd + 4} y={y + 32} textAnchor="middle" className="small">slip coupling</text>}
+      {!single && <text x={rightEnd - 4} y={y + 32} textAnchor="middle" className="small">slip coupling</text>}
+      {single && <text x={160} y={y + 32} textAnchor="middle" className="small">one slip coupling</text>}
     </Svg>
   );
 }

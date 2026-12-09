@@ -7,3 +7,9 @@ android/local.properties
 .idea/
 *.apk
 *.aab
+
+# Release signing secrets
+android/keystore.properties
+keystore.properties
+*.jks
+*.keystore

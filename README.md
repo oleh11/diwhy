@@ -31,6 +31,10 @@ overall length minus insertion depth, and the app flags them on screen. See `src
 These are planning estimates. Electrical results in particular depend on local code, breaker size, temperature and
 bundling, so have a licensed electrician check mains and panel work.
 
+## Install
+
+Download `DiWHY.apk` from the [latest release](https://github.com/oleh11/diwhy/releases/latest) and open it on your phone, or add this repo to Obtainium. The app needs no permissions and never goes online. See the [privacy policy](PRIVACY_POLICY.md).
+
 ## Build
 
 Requires Node 20+ and, for the Android build, the Android SDK and a JDK.
@@ -43,6 +47,8 @@ npx cap sync android
 cd android
 ./gradlew assembleDebug
 ```
+
+For a signed release, put your keystore details in a git-ignored `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and run `./gradlew bundleRelease assembleRelease`.
 
 The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Add your own
 `android/local.properties` with `sdk.dir=...` if Gradle can't find the SDK.
