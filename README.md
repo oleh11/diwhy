@@ -1,4 +1,45 @@
-# DiWHY
+# DiWHY — Offline DIY Calculators
+
+<p align="center">
+  <img src="assets/banner.png" alt="DiWHY banner" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/oleh11/diwhy/releases/latest"><img src="https://img.shields.io/github/v/release/oleh11/diwhy?style=for-the-badge&color=111111&logo=android&logoColor=white&label=Release" alt="Release" /></a>
+  <a href="https://github.com/oleh11/diwhy/releases"><img src="https://img.shields.io/github/downloads/oleh11/diwhy/total?style=for-the-badge&color=111111&label=Downloads" alt="Downloads" /></a>
+  <a href="https://github.com/oleh11/diwhy/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-white?style=for-the-badge" alt="License" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" /></a>
+  <a href="https://capacitorjs.com/"><img src="https://img.shields.io/badge/Capacitor-8-119EFF?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor" /></a>
+</p>
+
+---
+
+## 📱 App Preview
+
+<p align="center">
+  <img src="assets/screens/1-pipe-cut.png" width="32%" alt="Pipe cut" />
+  <img src="assets/screens/2-pipe-repair.png" width="32%" alt="Pipe repair" />
+  <img src="assets/screens/3-wire-gauge.png" width="32%" alt="Wire gauge" />
+</p>
+<p align="center">
+  <img src="assets/screens/4-paint.png" width="32%" alt="Paint" />
+  <img src="assets/screens/5-concrete.png" width="32%" alt="Concrete" />
+  <img src="assets/screens/6-tile.png" width="32%" alt="Tile" />
+</p>
+
+---
+
+## 📥 Download & Install
+
+| Source | Link |
+| --- | --- |
+| **Direct APK** | [**Download the latest DiWHY.apk**](https://github.com/oleh11/diwhy/releases/latest/download/DiWHY.apk) |
+| **Obtainium** (auto-updates from GitHub) | [**Add to Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/oleh11/diwhy) |
+| **F-Droid** | Not submitted yet |
+
+> **Sideloading:** allow *"Install from this source"* when Android asks. The app needs no permissions and never goes online. See the [privacy policy](PRIVACY_POLICY.md).
+
+---
 
 Offline calculators for DIYers, as an Android app. Measure twice.
 
@@ -30,10 +71,6 @@ overall length minus insertion depth, and the app flags them on screen. See `src
 
 These are planning estimates. Electrical results in particular depend on local code, breaker size, temperature and
 bundling, so have a licensed electrician check mains and panel work.
-
-## Install
-
-Download `DiWHY.apk` from the [latest release](https://github.com/oleh11/diwhy/releases/latest) and open it on your phone, or add this repo to Obtainium. The app needs no permissions and never goes online. See the [privacy policy](PRIVACY_POLICY.md).
 
 ## Build
 
