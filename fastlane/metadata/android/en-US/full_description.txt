@@ -18,6 +18,7 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <b>Pipe plan</b>
 <ul>
 <li>Drag points on a grid with your finger to lay out a pipe route, then tap to add valves, caps, tees and bends</li>
+<li>Trace over a photo of the wall or room: set its scale from something you can measure, and the lengths follow. The photo stays on your phone</li>
 <li>Get a parts list: pipe lengths, elbows, tees, valves, caps and couplings</li>
 </ul>
 

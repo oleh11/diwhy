@@ -6,8 +6,9 @@ import { usePersisted, useSettings } from '../settings';
 import { fmtFt, FT_PER_M } from '../units';
 
 const CELL = 20;            // pixels per grid square
-const COLS = 16, ROWS = 14;
-const W = COLS * CELL, H = ROWS * CELL;
+const COLS = 16;
+const W = COLS * CELL;
+const DEFAULT_ROWS = 14;
 const SNAP = 0.5;           // squares
 const HISTORY = 40;
 
@@ -34,7 +35,33 @@ function parseGraph(raw: string): Graph {
 }
 
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
-const inside = (x: number, y: number) => x >= 0.5 && x <= COLS - 0.5 && y >= 0.5 && y <= ROWS - 0.5;
+
+interface Photo { u: string; w: number; h: number }
+function parsePhoto(raw: string): Photo | null {
+  try {
+    const p = JSON.parse(raw);
+    return typeof p?.u === 'string' && p.w > 0 && p.h > 0 ? p : null;
+  } catch { return null; }
+}
+
+/** Shrinks a chosen photo so it can be kept on the device between launches. */
+function loadPhoto(file: File): Promise<Photo> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve({ u: c.toDataURL('image/jpeg', 0.72), w, h });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('not an image')); };
+    img.src = url;
+  });
+}
 
 type Sel = { t: 'node'; id: number } | { t: 'edge'; i: number } | null;
 
@@ -58,6 +85,12 @@ export default function PipePlanCalc() {
   const [angleSnap, setAngleSnap] = usePersisted('pipeplan2.angle', true);
   const [stickId, setStickId] = usePersisted('pipeplan2.stick', 0);
   const [waste, setWaste] = usePersisted('pipeplan2.waste', 10);
+  const [photoRaw, setPhotoRaw] = usePersisted('pipeplan2.photo', '');
+  const [calib, setCalib] = usePersisted('pipeplan2.calib', 0); // feet per grid square set from the photo; 0 = use the grid choice
+  const [calibrating, setCalibrating] = useState(false);
+  const [calibPts, setCalibPts] = useState<[{ x: number; y: number }, { x: number; y: number }]>([{ x: 4, y: 3 }, { x: 12, y: 3 }]);
+  const [calibText, setCalibText] = useState('');
+  const [photoErr, setPhotoErr] = useState('');
   const [sel, setSel] = useState<Sel>(null);
   const [histLen, setHistLen] = useState(0);
   const hist = useRef<string[]>([]);
@@ -66,7 +99,11 @@ export default function PipePlanCalc() {
 
   const g = parseGraph(raw);
   const cells = metric ? [0.5, 1, 2] : [1, 2, 5];
-  const cellFt = cells[cellIdx] * (metric ? FT_PER_M : 1);
+  const photo = parsePhoto(photoRaw);
+  const rows = photo ? Math.max(8, Math.min(24, Math.round((COLS * photo.h) / photo.w))) : DEFAULT_ROWS;
+  const H = rows * CELL;
+  const inside = (x: number, y: number) => x >= 0.5 && x <= COLS - 0.5 && y >= 0.5 && y <= rows - 0.5;
+  const cellFt = calib > 0 ? calib : cells[cellIdx] * (metric ? FT_PER_M : 1);
   const sticks = metric ? [3, 6] : [10, 20];
   const stickFt = sticks[stickId] * (metric ? FT_PER_M : 1);
   const unit = metric ? 'm' : 'ft';
@@ -106,6 +143,13 @@ export default function PipePlanCalc() {
   function onMove(e: React.PointerEvent) {
     const d = drag.current;
     if (!d) return;
+    if (d.id < 0) { // a scale mark from the photo step
+      const p = toCells(e);
+      if (!inside(p.x, p.y)) return;
+      d.moved = true;
+      setCalibPts((c) => (d.id === -1 ? [p, c[1]] : [c[0], p]));
+      return;
+    }
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
       d.moved = true;
@@ -130,7 +174,7 @@ export default function PipePlanCalc() {
   function onUp() {
     const d = drag.current;
     drag.current = null;
-    if (d && !d.moved) setSel({ t: 'node', id: d.id });
+    if (d && !d.moved && d.id > 0) setSel({ t: 'node', id: d.id });
   }
 
   /* ---------- editing ---------- */
@@ -207,7 +251,7 @@ export default function PipePlanCalc() {
 
   const grid = [];
   for (let c = 0; c <= COLS; c++) grid.push(<line key={`v${c}`} x1={c * CELL} y1={0} x2={c * CELL} y2={H} />);
-  for (let r = 0; r <= ROWS; r++) grid.push(<line key={`h${r}`} x1={0} y1={r * CELL} x2={W} y2={r * CELL} />);
+  for (let r = 0; r <= rows; r++) grid.push(<line key={`h${r}`} x1={0} y1={r * CELL} x2={W} y2={r * CELL} />);
 
   const glyph = (n: GNode, k: NodeKind) => {
     const x = n.x * CELL, y = n.y * CELL;
@@ -223,6 +267,27 @@ export default function PipePlanCalc() {
       default: return <circle cx={x} cy={y} r={3} fill="#fff" />;
     }
   };
+
+  async function onPhotoFile(file: File | undefined) {
+    if (!file) return;
+    setPhotoErr('');
+    try {
+      const ph = await loadPhoto(file);
+      setPhotoRaw(JSON.stringify(ph));
+      setCalib(0);
+      // Keep every point on the canvas, whose height now follows the photo.
+      const r = Math.max(8, Math.min(24, Math.round((COLS * ph.h) / ph.w)));
+      if (g.nodes.some((n) => n.y > r - 0.5)) commit({ ...g, nodes: g.nodes.map((n) => ({ ...n, y: Math.min(n.y, r - 0.5) })) });
+      setCalibrating(true);
+    } catch { setPhotoErr('That file could not be opened as a photo.'); }
+  }
+  function applyScale() {
+    const real = num(calibText) * (metric ? FT_PER_M : 1);
+    const cellsApart = Math.hypot(calibPts[0].x - calibPts[1].x, calibPts[0].y - calibPts[1].y);
+    if (!Number.isFinite(real) || real <= 0 || cellsApart < 0.5) return;
+    setCalib(real / cellsApart);
+    setCalibrating(false);
+  }
 
   const selNode = sel?.t === 'node' ? node(sel.id) : undefined;
   const selEdge = sel?.t === 'edge' ? g.edges[sel.i] : undefined;
@@ -244,8 +309,10 @@ export default function PipePlanCalc() {
         updates as you move things.
       </div>
       <div className="row">
-        <SelectField label="Each grid square is" value={String(cellIdx)} onChange={(v) => setCellIdx(Number(v))}
-          options={cells.map((c, i) => ({ value: String(i), label: `${c} ${unit}` }))} />
+        {calib > 0
+          ? <div><label>Each grid square is</label><input value={`${fmtFt(calib, metric, 2)} (from photo)`} disabled /></div>
+          : <SelectField label="Each grid square is" value={String(cellIdx)} onChange={(v) => setCellIdx(Number(v))}
+              options={cells.map((c, i) => ({ value: String(i), label: `${c} ${unit}` }))} />}
         <SelectField label="Angles" value={angleSnap ? 'snap' : 'free'} onChange={(v) => setAngleSnap(v === 'snap')}
           options={[{ value: 'snap', label: 'Snap to 45° steps' }, { value: 'free', label: 'Free' }]} />
       </div>
@@ -253,7 +320,9 @@ export default function PipePlanCalc() {
       <svg ref={svg} className="dg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Pipe layout canvas"
         style={{ background: '#0d3b66', touchAction: 'none', userSelect: 'none', marginTop: 10 }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={(e) => { if ((e.target as Element).tagName !== 'circle') setSel(null); }}>
-        <g stroke="#ffffff" strokeOpacity={0.14} strokeWidth={0.7}>{grid}</g>
+        {photo && <image href={photo.u} x={0} y={0} width={W} height={H} preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />}
+        {photo && <rect x={0} y={0} width={W} height={H} fill="#0d3b66" opacity={0.18} style={{ pointerEvents: 'none' }} />}
+        <g stroke="#ffffff" strokeOpacity={photo ? 0.2 : 0.14} strokeWidth={0.7} style={{ pointerEvents: 'none' }}>{grid}</g>
         {g.edges.map(([a, b], i) => {
           const p = node(a)!, q = node(b)!;
           const on = sel?.t === 'edge' && sel.i === i;
@@ -261,10 +330,11 @@ export default function PipePlanCalc() {
           const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1;
           return (
             <g key={`${a}-${b}`}>
+              {photo && <line x1={p.x * CELL} y1={p.y * CELL} x2={q.x * CELL} y2={q.y * CELL} stroke="#0d3b66" strokeWidth={8} strokeLinecap="round" />}
               <line x1={p.x * CELL} y1={p.y * CELL} x2={q.x * CELL} y2={q.y * CELL} stroke={on ? '#ffd166' : '#ffffff'} strokeWidth={on ? 5 : 3.5} strokeLinecap="round" />
               <line x1={p.x * CELL} y1={p.y * CELL} x2={q.x * CELL} y2={q.y * CELL} stroke="transparent" strokeWidth={22}
                 onClick={(e) => { e.stopPropagation(); setSel({ t: 'edge', i }); }} />
-              <text x={mx + (-dy / l) * 11} y={my + (dx / l) * 11 + 3} textAnchor="middle" style={{ fill: '#cfeaff', fontSize: 9, fontWeight: 600, pointerEvents: 'none' }}>
+              <text x={mx + (-dy / l) * 11} y={my + (dx / l) * 11 + 3} textAnchor="middle" style={{ fill: '#cfeaff', fontSize: 9, fontWeight: 600, pointerEvents: 'none', paintOrder: 'stroke', stroke: photo ? '#0d3b66' : 'none', strokeWidth: 3 }}>
                 {fmtFt(plan.edgeFt[i], metric, 1)}
               </text>
             </g>
@@ -278,10 +348,49 @@ export default function PipePlanCalc() {
               onPointerDown={(e) => onNodeDown(e, n.id)} onClick={(e) => e.stopPropagation()} />
           </g>
         ))}
+        {calibrating && (
+          <g>
+            <line x1={calibPts[0].x * CELL} y1={calibPts[0].y * CELL} x2={calibPts[1].x * CELL} y2={calibPts[1].y * CELL} stroke="#3ccf91" strokeWidth={2} strokeDasharray="5 4" style={{ pointerEvents: 'none' }} />
+            {calibPts.map((c, i) => (
+              <g key={i}>
+                <circle cx={c.x * CELL} cy={c.y * CELL} r={7} fill="#3ccf91" stroke="#0d3b66" strokeWidth={2} style={{ pointerEvents: 'none' }} />
+                <circle cx={c.x * CELL} cy={c.y * CELL} r={17} fill="transparent" style={{ cursor: 'grab' }}
+                  onPointerDown={(e) => onNodeDown(e, -(i + 1))} onClick={(e) => e.stopPropagation()} />
+              </g>
+            ))}
+          </g>
+        )}
       </svg>
       <div className="sub" style={{ margin: '6px 0 10px' }}>
         <b style={{ color: '#7fd1ff' }}>●</b> elbow &nbsp; <b style={{ color: '#ffd166' }}>■</b> tee &nbsp; <b style={{ color: '#ff8c42' }}>⧓</b> valve &nbsp; <b>|</b> cap &nbsp; ○ open end
       </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <label className="share" style={{ display: 'inline-block', cursor: 'pointer', marginRight: 8 }}>
+          {photo ? 'Change photo' : 'Trace over a photo'}
+          <input type="file" accept="image/*" style={{ display: 'none' }}
+            onChange={(e) => { onPhotoFile(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+        {photo && !calibrating && <button className="share" style={{ marginRight: 8 }} onClick={() => { setCalibText(''); setCalibrating(true); }}>Set scale</button>}
+        {photo && <button className="share" onClick={() => { setPhotoRaw(''); setCalib(0); setCalibrating(false); }}>Remove photo</button>}
+        {photoErr && <div className="err">{photoErr}</div>}
+        {!photo && <div className="sub" style={{ marginTop: 6 }}>Pick a photo of the wall or room, set its scale from something you can measure, then drag the pipe over it. The photo stays on your phone.</div>}
+        {photo && calib === 0 && !calibrating && <div className="sub" style={{ marginTop: 6 }}>Lengths are not true to the photo until you set its scale.</div>}
+      </div>
+      {calibrating && (
+        <div style={{ borderTop: '1px solid var(--line)', paddingTop: 10, marginBottom: 10 }}>
+          <b>Set the scale</b>
+          <div className="sub" style={{ margin: '4px 0 8px' }}>
+            Drag the two green marks to the ends of something you know the length of, such as a window, a door or a pipe
+            you have measured. Keep it flat on to the camera. Then type that length.
+          </div>
+          <Field label={`Real distance between the green marks (${unit})`} value={calibText} onChange={setCalibText} />
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="share" onClick={applyScale} disabled={!(num(calibText) > 0)} style={{ opacity: num(calibText) > 0 ? 1 : 0.45 }}>Apply scale</button>
+            <button className="share" onClick={() => setCalibrating(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
 
       <div className="row">
         <button className="share" onClick={undo} disabled={histLen === 0} style={{ opacity: histLen ? 1 : 0.45 }}>Undo</button>
