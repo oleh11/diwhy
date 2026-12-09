@@ -290,23 +290,43 @@ export function LumberDiagram({ length, width, thickness }: { length: string; wi
 
 /* ---------- Drywall ---------- */
 
-export function DrywallDiagram({ sheets, size, area }: { sheets: number; size: string; area: string }) {
-  const shown = Math.min(sheets, 16);
-  const perRow = 8;
-  const rows = Math.ceil(shown / perRow);
-  const sw = 30, sh = 44, gap = 4;
-  const x0 = (320 - (Math.min(shown, perRow) * (sw + gap) - gap)) / 2;
-  const items: ReactNode[] = [];
-  for (let i = 0; i < shown; i++) {
-    items.push(<rect key={i} className="wall" x={x0 + (i % perRow) * (sw + gap)} y={30 + Math.floor(i / perRow) * (sh + gap)} width={sw} height={sh} />);
+/**
+ * One wall seen from inside the room. Sheets are hung over the door and window and cut out afterwards, and
+ * every second course starts half a sheet in so the end joints never line up.
+ */
+export function DrywallDiagram({ hang, lengthFt, heightFt, sheetW, sheetL, sheets, size }: {
+  hang: 'horizontal' | 'vertical'; lengthFt: number; heightFt: number; sheetW: number; sheetL: number; sheets: number; size: string;
+}) {
+  const x0 = 20, w = 280, y0 = 28;
+  const sc = w / lengthFt;
+  const h = Math.max(50, Math.min(96, heightFt * sc));
+  const k = h / (heightFt * sc); // squeeze sheets vertically if the wall was clamped
+  const cells: ReactNode[] = [];
+  if (hang === 'horizontal') {
+    const rowH = sheetW * sc * k, colW = sheetL * sc;
+    const nr = Math.ceil(heightFt / sheetW - 1e-9);
+    for (let r = 0; r < nr; r++) {
+      const off = r % 2 ? colW / 2 : 0;
+      const top = Math.max(y0, y0 + h - (r + 1) * rowH), bot = y0 + h - r * rowH;
+      for (let x = -off; x < w; x += colW) {
+        const cx = Math.max(0, x), cw = Math.min(w, x + colW) - cx;
+        if (cw > 0.5 && bot - top > 0.5) cells.push(<rect key={`${r}-${x}`} className="wall" x={x0 + cx} y={top} width={cw} height={bot - top} />);
+      }
+    }
+  } else {
+    const colW = sheetW * sc;
+    for (let x = 0; x < w; x += colW) cells.push(<rect key={x} className="wall" x={x0 + x} y={y0} width={Math.min(colW, w - x)} height={h} />);
   }
+  const doorW = Math.min(3 * sc, w * 0.2), doorH = Math.min(6.7 * sc * k, h - 4);
+  const winW = Math.min(3 * sc, w * 0.2), winH = Math.min(3.5 * sc * k, h * 0.45);
   return (
-    <Svg h={130}>
-      <text x={160} y={16} textAnchor="middle" className="strong">{sheets} sheet{sheets === 1 ? '' : 's'} of {size}</text>
-      {items}
-      <text x={160} y={30 + rows * (sh + gap) + 14} textAnchor="middle" className="small">
-        {sheets > shown ? `${sheets - shown} more not drawn, ` : ''}{area} to cover
-      </text>
+    <Svg h={y0 + h + 34}>
+      <text x={160} y={14} textAnchor="middle" className="strong">{sheets} sheet{sheets === 1 ? '' : 's'} of {size}, {hang === 'vertical' ? 'hung upright' : 'hung flat'}</text>
+      {cells}
+      <rect x={x0 + w * 0.12} y={y0 + h - doorH} width={doorW} height={doorH} fill="none" strokeWidth={1.5} className="center" />
+      <rect x={x0 + w * 0.55} y={y0 + h * 0.22} width={winW} height={winH} fill="none" strokeWidth={1.5} className="center" />
+      <text x={160} y={y0 + h + 14} textAnchor="middle" className="small">Dashed = door and window: hang over them, then cut out</text>
+      <text x={160} y={y0 + h + 27} textAnchor="middle" className="small">Joints are staggered so they never line up</text>
     </Svg>
   );
 }

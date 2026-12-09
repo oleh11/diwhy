@@ -1,0 +1,3 @@
+* New Pipe plan tool: describe a route and get a blueprint and a parts list of pipe, elbows, tees, valves and caps
+* Drywall is now counted from a real sheet layout with staggered joints, hung over doors and windows
+* Drywall diagram shows the wall with the sheets laid out

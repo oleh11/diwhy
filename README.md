@@ -55,12 +55,15 @@ change your choices.
   or branch) and the center-to-center distance. It also shows the insertion depth to mark on the pipe.
 - **Pipe repair:** length of the new piece when cutting out a damaged section, using two slip couplings. You measure
   the gap between the cut ends.
+- **Pipe plan:** describe a pipe route run by run (turns, tees, valves, caps) and get a blueprint drawing and a parts
+  list: pipe lengths, elbows, tees, valves, caps and couplings.
 - **Wire gauge:** smallest AWG for a load, voltage, distance and allowed voltage drop, checked against NEC 310.16
   ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads. Small wire is also held to the 15, 20 and 30 A
   breaker limits of NEC 240.4(D).
 - **Paint:** gallons for a room, minus doors and windows, with optional ceiling and number of coats.
 - **Tile:** tile and box counts for an area, with waste and a diagram that shades the cut tiles.
-- **Drywall:** sheets for the walls and optional ceiling, with sheet size and waste.
+- **Drywall:** sheets for the walls and optional ceiling, counted from a real layout with staggered joints, hung over
+  doors and windows, with a diagram of the wall.
 - **Concrete:** cubic yards and bag counts for a slab or footing, with waste.
 - **Stairs:** risers, treads, run and stringer length from the floor-to-floor rise, checked against the US residential
   code limits (7-3/4 in riser, 10 in tread) and the 2 x riser + tread comfort rule.

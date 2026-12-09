@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import PipeCalc from './components/PipeCalc';
 import WireCalc from './components/WireCalc';
+import PipePlanCalc from './components/PipePlanCalc';
 import RepairCalc from './components/RepairCalc';
 import PaintCalc from './components/PaintCalc';
 import ConcreteCalc from './components/ConcreteCalc';
@@ -21,6 +22,7 @@ const CATEGORIES: Category[] = [
   { id: 'plumbing', label: 'Plumbing', tools: [
     { id: 'pipe', label: 'Pipe cut', view: <PipeCalc /> },
     { id: 'repair', label: 'Pipe repair', view: <RepairCalc /> },
+    { id: 'plan', label: 'Pipe plan', view: <PipePlanCalc /> },
   ] },
   { id: 'electrical', label: 'Electrical', tools: [
     { id: 'wire', label: 'Wire gauge', view: <WireCalc /> },

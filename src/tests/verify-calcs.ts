@@ -12,6 +12,7 @@ import { boardFeet } from '../calc/lumber';
 import { drywallNeeded } from '../calc/drywall';
 import { deckNeeded } from '../calc/deck';
 import { fenceNeeded } from '../calc/fence';
+import { planPipes } from '../calc/pipeplan';
 import { toFt, fmtFt, fmtIn, fmtGal, fmtCuYd, parseLen } from '../units';
 
 let failed = 0;
@@ -163,11 +164,15 @@ check('stairs 9 in tread fails code', !stairsNeeded({ totalRiseIn: 108, targetRi
 const bf = boardFeet({ thicknessIn: 1, widthIn: 6, lengthFt: 8, pieces: 10, wastePct: 15 });
 check('board feet 4 each, 40 net, 46 with waste', bf.perPiece === 4 && bf.net === 40 && near(bf.withWaste, 46, 1e-9));
 
-// Drywall: 12 x 10 room, 8 ft walls, 1 door, 2 windows = 302 sq ft; 10% waste, 4x8 sheets -> 11; with ceiling -> 15
-const dw = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, doors: 1, windows: 2, ceiling: false, sheetWidthFt: 4, sheetLengthFt: 8, wastePct: 10 });
-check('drywall 302 sq ft -> 11 sheets', dw.wallNet === 302 && dw.sheets === 11, JSON.stringify(dw));
-const dw2 = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, doors: 1, windows: 2, ceiling: true, sheetWidthFt: 4, sheetLengthFt: 8, wastePct: 10 });
-check('drywall with ceiling -> 15 sheets', dw2.sheets === 15, 'got ' + dw2.sheets);
+// Drywall: 12 x 10 room, 8 ft walls, 4x8 sheets: 2 flat courses x ceil(44/8)=6 -> 12 (vertical also 12); openings are not deducted
+const dw = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, ceiling: false, sheetWidthFt: 4, sheetLengthFt: 8, extraSheets: 0 });
+check('drywall 12x10x8 walls -> 12 sheets', dw.wallSheets === 12 && dw.sheets === 12, JSON.stringify(dw));
+// ceiling 12 x 10: ceil(12/8)*ceil(10/4)=6 vs ceil(12/4)*ceil(10/8)=6 -> 6; plus 1 extra
+const dw2 = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, ceiling: true, sheetWidthFt: 4, sheetLengthFt: 8, extraSheets: 1 });
+check('drywall with ceiling and 1 extra -> 19 sheets', dw2.ceilingSheets === 6 && dw2.sheets === 19, JSON.stringify(dw2));
+// 9 ft walls: 4x10 stood up beats three flat courses
+const dw3 = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 9, ceiling: false, sheetWidthFt: 4, sheetLengthFt: 10, extraSheets: 0 });
+check('drywall 9 ft walls hang 4x10 vertically', dw3.hang === 'vertical' && dw3.wallSheets === 12, JSON.stringify(dw3));
 
 // Deck: 16 x 12, 5.5 in boards, 1/8 in gap -> 26 rows; 16 ft stock, 10% waste -> 29; joists 16 in oc -> 13; screws 710
 const dk = deckNeeded({ lengthFt: 16, widthFt: 12, boardWidthIn: 5.5, gapIn: 0.125, stockLengthFt: 16, joistSpacingIn: 16, wastePct: 10 });
@@ -189,6 +194,17 @@ check('1 gal = 3.8 L', fmtGal(1, true) === '3.8 L');
 check('1 cu yd = 0.76 m3', fmtCuYd(1, true).startsWith('0.76'));
 check('parse 25.4 mm = 1 in', near(parseLen('25.4', true, parseInches)!, 1, 1e-9));
 check('parse mm junk', parseLen('', true, parseInches) === null && parseLen('x', true, parseInches) === null);
+
+// Pipe plan: 12 ft + tee (3 ft branch, valve) + 8 ft + valve + right turn + 6 ft + cap = 29 ft of pipe
+const pp = planPipes([
+  { lenFt: 12, turn: 'straight', end: 'teeLValve', branchFt: 3 },
+  { lenFt: 8, turn: 'straight', end: 'valve', branchFt: 0 },
+  { lenFt: 6, turn: 'r90', end: 'cap', branchFt: 0 },
+], 10, 10);
+const q = (n: string) => pp.items.find((i) => i.name.startsWith(n))?.qty ?? 0;
+check('pipe plan counts', pp.pipeFt === 29 && q('90') === 1 && q('Tees') === 1 && q('Valves') === 2 && q('End caps') === 1 && q('Couplings') === 1 && q('Pipe lengths') === 4, JSON.stringify(pp.items));
+const last = pp.segs[pp.segs.length - 1];
+check('pipe plan geometry: right turn heads down', Math.abs(last.x2 - 20) < 1e-9 && Math.abs(last.y2 - 6) < 1e-9, JSON.stringify(last));
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('All checks passed');

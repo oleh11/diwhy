@@ -15,6 +15,12 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <li>Step-by-step instructions and the shortest and longest piece that still works</li>
 </ul>
 
+<b>Pipe plan</b>
+<ul>
+<li>Describe a pipe route run by run, with turns, tees, valves and caps, and see it drawn as a blueprint</li>
+<li>Get a parts list: pipe lengths, elbows, tees, valves, caps and couplings</li>
+</ul>
+
 <b>Wire gauge</b>
 <ul>
 <li>Smallest AWG for your load, voltage, distance and allowed voltage drop, from 12 V car, RV and solar wiring up to 240 V circuits</li>
@@ -25,7 +31,7 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <ul>
 <li>Paint: gallons for a room, minus doors and windows, with coats and an optional ceiling</li>
 <li>Tile: tile and box counts with a waste factor, and a diagram that shades the cut tiles</li>
-<li>Drywall: sheets for the walls and ceiling, with the sheet size and waste you pick</li>
+<li>Drywall: sheets counted from a real layout with staggered joints, hung over doors and windows, with a diagram</li>
 </ul>
 
 <b>Building</b>
