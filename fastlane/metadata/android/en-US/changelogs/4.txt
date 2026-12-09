@@ -1,0 +1,3 @@
+* Stairs: new stringer cut details with a zoomable, to-scale drawing (pinch, scroll or full screen)
+* Shows the first riser cut, riser and tread, slope angle, throat, and the board length to buy
+* New tread thickness setting for the bottom riser

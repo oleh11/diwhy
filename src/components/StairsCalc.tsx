@@ -1,22 +1,27 @@
-import { stairsNeeded, MAX_RISER_IN, MIN_TREAD_IN } from '../calc/stairs';
+import { stairsNeeded, stringerLayout, MAX_RISER_IN, MIN_TREAD_IN, MIN_THROAT_IN } from '../calc/stairs';
 import { parseInches } from '../calc/inches';
 import { SelectField } from './Field';
 import { StairsDiagram } from './Diagrams';
+import StairsDetail from './StairsDetail';
 import ShareButton from './Share';
 import { usePersisted, useSettings } from '../settings';
 import { fmtIn, parseLen } from '../units';
 
 const RISERS = [6.5, 7, 7.25, 7.5];
 const TREADS = [10, 10.5, 11, 12];
+const THICK = [0.75, 1, 1.5];
+const BOARD_IN = 11.25; // a 2x12
 
 export default function StairsCalc() {
   const { metric } = useSettings();
   const [rise, setRise] = usePersisted(`stairs.rise.${metric ? 'm' : 'i'}`, metric ? '2700' : '108');
   const [target, setTarget] = usePersisted('stairs.target', 7.25);
   const [tread, setTread] = usePersisted('stairs.tread', 10);
+  const [thick, setThick] = usePersisted('stairs.thick', 1);
 
   const R = parseLen(rise, metric, parseInches);
   const r = R !== null && R > 0 ? stairsNeeded({ totalRiseIn: R, targetRiserIn: target, treadIn: tread }) : null;
+  const d = R !== null && R > 0 ? stringerLayout({ totalRiseIn: R, targetRiserIn: target, treadIn: tread, thicknessIn: thick, boardWidthIn: BOARD_IN }) : null;
   const f = (v: number) => fmtIn(v, metric, 16);
 
   return (
@@ -32,6 +37,8 @@ export default function StairsCalc() {
         <SelectField label="Tread depth" value={String(tread)} onChange={(v) => setTread(Number(v))}
           options={TREADS.map((v) => ({ value: String(v), label: f(v) }))} />
       </div>
+      <SelectField label="Tread board thickness" value={String(thick)} onChange={(v) => setThick(Number(v))}
+        options={THICK.map((v) => ({ value: String(v), label: f(v) }))} />
 
       {r ? (
         <>
@@ -45,6 +52,24 @@ export default function StairsCalc() {
             <span className={r.treadOk ? 'ok' : 'bad'}>Tread {r.treadOk ? 'meets' : 'under'} the {f(MIN_TREAD_IN)} minimum.</span>{' '}
             <span className={r.comfortOk ? 'ok' : 'bad'}>2 x riser + tread = {f(r.comfort)} ({r.comfortOk ? 'comfortable' : 'steep or shallow'}, aim for 24 to 25 in).</span>
           </div>
+          {d && (
+            <>
+              <h3 style={{ marginBottom: 4 }}>Stringer cut details</h3>
+              <div className="sub" style={{ marginBottom: 8 }}>One stringer drawn to scale. Zoom in to read each cut.</div>
+              <StairsDetail s={d} f={f} />
+              <table>
+                <tbody>
+                  <tr><td>Framing square marks</td><td>{f(d.riser)} and {f(tread)}</td></tr>
+                  <tr><td>Bottom (first) riser</td><td>{f(d.firstRiser)} ({f(d.riser)} less the {f(thick)} tread)</td></tr>
+                  <tr><td>Every other riser</td><td>{f(d.riser)}</td></tr>
+                  <tr><td>Tread</td><td>{f(tread)}</td></tr>
+                  <tr><td>Plumb cut / level cut angle</td><td>{d.angleDeg.toFixed(1)}° from level, {d.plumbAngleDeg.toFixed(1)}° from plumb</td></tr>
+                  <tr><td>Throat (wood left under the notch)</td><td className={d.throatOk ? 'ok' : 'bad'}>{f(d.throat)} on a 2x12{d.throatOk ? '' : ` is under the ${f(MIN_THROAT_IN)} minimum`}</td></tr>
+                  <tr><td>Board needed</td><td>2x12, {f(d.boardLenIn)} long, so buy {d.stockFt} ft</td></tr>
+                </tbody>
+              </table>
+            </>
+          )}
           <ShareButton title="Stairs" text={`Stairs: ${r.risers} risers of ${f(r.riser)}, ${r.treads} treads of ${f(tread)}, total run ${f(r.runIn)}, total rise ${f(R!)} (DiWHY)`} />
         </>
       ) : (

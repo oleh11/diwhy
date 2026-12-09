@@ -66,7 +66,8 @@ change your choices.
   doors and windows, with a diagram of the wall.
 - **Concrete:** cubic yards and bag counts for a slab or footing, with waste.
 - **Stairs:** risers, treads, run and stringer length from the floor-to-floor rise, checked against the US residential
-  code limits (7-3/4 in riser, 10 in tread) and the 2 x riser + tread comfort rule.
+  code limits (7-3/4 in riser, 10 in tread) and the 2 x riser + tread comfort rule. A zoomable, to-scale stringer drawing shows the cut details: first riser,
+  riser and tread, slope angle, throat and the board length to buy.
 - **Lumber:** board feet from rough thickness, width, length and count, with waste.
 - **Deck:** boards, joists and screws for the decking, from board width, gap, stock length and joist spacing.
 - **Fence:** posts, rails, pickets and post concrete for a run.

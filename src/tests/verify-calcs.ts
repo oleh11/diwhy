@@ -7,7 +7,7 @@ import { tileNeeded } from '../calc/tile';
 import { SIZES, SizeId, KindId, fittingTakeoff, variantsFor, insertionDepth, REDUCING_ELBOWS, teePortTakeoff } from '../data/propress';
 import { TEES, REDUCERS } from '../data/propressTables';
 import { repairPiece } from '../calc/repair';
-import { stairsNeeded } from '../calc/stairs';
+import { stairsNeeded, stringerLayout } from '../calc/stairs';
 import { boardFeet } from '../calc/lumber';
 import { drywallNeeded } from '../calc/drywall';
 import { deckNeeded } from '../calc/deck';
@@ -205,6 +205,11 @@ const q = (n: string) => pp.items.find((i) => i.name.startsWith(n))?.qty ?? 0;
 check('pipe plan counts', pp.pipeFt === 29 && q('90') === 1 && q('Tees') === 1 && q('Valves') === 2 && q('End caps') === 1 && q('Couplings') === 1 && q('Pipe lengths') === 4, JSON.stringify(pp.items));
 const last = pp.segs[pp.segs.length - 1];
 check('pipe plan geometry: right turn heads down', Math.abs(last.x2 - 20) < 1e-9 && Math.abs(last.y2 - 6) < 1e-9, JSON.stringify(last));
+
+// Stringer: 108 in rise -> 15 risers of 7.2, 14 treads of 10, 1 in treads: first riser 6.2, top at 107, throat 11.25 - 72/hyp
+const sl = stringerLayout({ totalRiseIn: 108, targetRiserIn: 7.25, treadIn: 10, thicknessIn: 1, boardWidthIn: 11.25 });
+check('stringer layout', sl.risers === 15 && near(sl.firstRiser, 6.2, 1e-9) && sl.notch.length === 30 && near(sl.topY, 107, 1e-9) && near(sl.run, 140, 1e-9) && near(sl.throat, 11.25 - 72 / Math.hypot(7.2, 10), 1e-9) && sl.throatOk, JSON.stringify({ t: sl.throat, len: sl.boardLenIn, stock: sl.stockFt }));
+check('stringer board is longer than the slope and rounds to even feet', sl.boardLenIn > 176 && sl.boardLenIn < 195 && sl.stockFt % 2 === 0 && sl.stockFt * 12 >= sl.boardLenIn, 'len ' + sl.boardLenIn);
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('All checks passed');
