@@ -12,7 +12,7 @@ import { boardFeet } from '../calc/lumber';
 import { drywallNeeded } from '../calc/drywall';
 import { deckNeeded } from '../calc/deck';
 import { fenceNeeded } from '../calc/fence';
-import { planPipes } from '../calc/pipeplan';
+import { planGraph, turnAt } from '../calc/pipeplan';
 import { toFt, fmtFt, fmtIn, fmtGal, fmtCuYd, parseLen } from '../units';
 
 let failed = 0;
@@ -195,16 +195,17 @@ check('1 cu yd = 0.76 m3', fmtCuYd(1, true).startsWith('0.76'));
 check('parse 25.4 mm = 1 in', near(parseLen('25.4', true, parseInches)!, 1, 1e-9));
 check('parse mm junk', parseLen('', true, parseInches) === null && parseLen('x', true, parseInches) === null);
 
-// Pipe plan: 12 ft + tee (3 ft branch, valve) + 8 ft + valve + right turn + 6 ft + cap = 29 ft of pipe
-const pp = planPipes([
-  { lenFt: 12, turn: 'straight', end: 'teeLValve', branchFt: 3 },
-  { lenFt: 8, turn: 'straight', end: 'valve', branchFt: 0 },
-  { lenFt: 6, turn: 'r90', end: 'cap', branchFt: 0 },
-], 10, 10);
-const q = (n: string) => pp.items.find((i) => i.name.startsWith(n))?.qty ?? 0;
-check('pipe plan counts', pp.pipeFt === 29 && q('90') === 1 && q('Tees') === 1 && q('Valves') === 2 && q('End caps') === 1 && q('Couplings') === 1 && q('Pipe lengths') === 4, JSON.stringify(pp.items));
-const last = pp.segs[pp.segs.length - 1];
-check('pipe plan geometry: right turn heads down', Math.abs(last.x2 - 20) < 1e-9 && Math.abs(last.y2 - 6) < 1e-9, JSON.stringify(last));
+// Pipe plan graph: 7 + 5 + 5 + 5 = 22 ft; tee at n2, 90 elbow at n3, cap, valve, open end
+const gg = { nodes: [
+  { id: 1, x: 2, y: 12, fit: 'none' }, { id: 2, x: 9, y: 12, fit: 'none' }, { id: 3, x: 14, y: 12, fit: 'none' },
+  { id: 4, x: 14, y: 7, fit: 'cap' }, { id: 5, x: 9, y: 7, fit: 'valve' },
+], edges: [[1, 2], [2, 3], [3, 4], [2, 5]] as [number, number][] } as const;
+const pg = planGraph({ nodes: gg.nodes.map((n) => ({ ...n })) as never, edges: gg.edges.map((e) => [...e]) as never }, 1, 10, 10);
+const qg = (n: string) => pg.items.find((i) => i.name.startsWith(n))?.qty ?? 0;
+check('pipe plan graph counts', near(pg.pipeFt, 22, 1e-9) && qg('90') === 1 && qg('Tees') === 1 && qg('Valves') === 1 && qg('End caps') === 1 && qg('Pipe lengths') === 3 && pg.warnings.length === 0, JSON.stringify(pg.items));
+check('pipe plan turn angle at the corner is 90', near(turnAt(gg as never, 3) ?? -1, 90, 1e-9));
+const pg2 = planGraph({ nodes: [{ id: 1, x: 0, y: 0, fit: 'none' }, { id: 2, x: 3, y: 0, fit: 'none' }, { id: 3, x: 6, y: 3, fit: 'none' }], edges: [[1, 2], [2, 3]] }, 2, 10, 0);
+check('pipe plan 45 degree bend and cell scale', pg2.kinds.get(2) === 'elbow45' && near(pg2.pipeFt, 6 + Math.hypot(3, 3) * 2, 1e-9), JSON.stringify(pg2.items));
 
 // Stringer: 108 in rise -> 15 risers of 7.2, 14 treads of 10, 1 in treads: first riser 6.2, top at 107, throat 11.25 - 72/hyp
 const sl = stringerLayout({ totalRiseIn: 108, targetRiserIn: 7.25, treadIn: 10, thicknessIn: 1, boardWidthIn: 11.25 });

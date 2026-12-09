@@ -55,8 +55,9 @@ change your choices.
   or branch) and the center-to-center distance. It also shows the insertion depth to mark on the pipe.
 - **Pipe repair:** length of the new piece when cutting out a damaged section, using two slip couplings. You measure
   the gap between the cut ends.
-- **Pipe plan:** describe a pipe route run by run (turns, tees, valves, caps) and get a blueprint drawing and a parts
-  list: pipe lengths, elbows, tees, valves, caps and couplings.
+- **Pipe plan:** drag points on a grid with your finger to lay out a pipe route, then tap a point or pipe to add
+  valves, caps, tees and bends. Fittings are worked out from how the pipes meet, and a parts list (pipe lengths,
+  elbows, tees, valves, caps, couplings) updates as you move things. Has undo and a 45° snap.
 - **Wire gauge:** smallest AWG for a load, voltage, distance and allowed voltage drop, checked against NEC 310.16
   ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads. Small wire is also held to the 15, 20 and 30 A
   breaker limits of NEC 240.4(D).

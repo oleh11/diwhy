@@ -17,7 +17,7 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 
 <b>Pipe plan</b>
 <ul>
-<li>Describe a pipe route run by run, with turns, tees, valves and caps, and see it drawn as a blueprint</li>
+<li>Drag points on a grid with your finger to lay out a pipe route, then tap to add valves, caps, tees and bends</li>
 <li>Get a parts list: pipe lengths, elbows, tees, valves, caps and couplings</li>
 </ul>
 
