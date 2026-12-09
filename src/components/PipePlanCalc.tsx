@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { planGraph, neighbors, turnAt, type Graph, type GNode, type Fit, type NodeKind } from '../calc/pipeplan';
 import Field, { SelectField, num } from './Field';
 import ShareButton from './Share';
-import { usePersisted, useSettings } from '../settings';
+import { usePersisted, useSettings, readStore, writeStore } from '../settings';
 import { fmtFt, FT_PER_M } from '../units';
 
 const CELL = 20;            // pixels per grid square
@@ -63,6 +63,15 @@ function loadPhoto(file: File): Promise<Photo> {
   });
 }
 
+interface SavedPlan { id: number; name: string; at: number; graph: string; cellFt: number; stickFt: number; waste: number; photo: string; pipeFt: number }
+const SAVED_KEY = 'pipeplan2.saved';
+function loadSaved(): SavedPlan[] {
+  try {
+    const v = JSON.parse(readStore(SAVED_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((p) => p && typeof p.name === 'string' && typeof p.graph === 'string' && Number.isFinite(p.id)) : [];
+  } catch { return []; }
+}
+
 type Sel = { t: 'node'; id: number } | { t: 'edge'; i: number } | null;
 
 function EdgeLength({ cells, cellFt, metric, onSet }: { cells: number; cellFt: number; metric: boolean; onSet: (cells: number) => void }) {
@@ -91,6 +100,11 @@ export default function PipePlanCalc() {
   const [calibPts, setCalibPts] = useState<[{ x: number; y: number }, { x: number; y: number }]>([{ x: 4, y: 3 }, { x: 12, y: 3 }]);
   const [calibText, setCalibText] = useState('');
   const [photoErr, setPhotoErr] = useState('');
+  const [saved, setSaved] = useState<SavedPlan[]>(loadSaved);
+  const [name, setName] = useState('');
+  const [currentId, setCurrentId] = useState<number | null>(null);
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [confirmDel, setConfirmDel] = useState<number | null>(null);
   const [sel, setSel] = useState<Sel>(null);
   const [histLen, setHistLen] = useState(0);
   const hist = useRef<string[]>([]);
@@ -247,6 +261,45 @@ export default function PipePlanCalc() {
     setRaw(JSON.stringify({ ...g, nodes: g.nodes.map((n) => (n.id === mv ? { ...n, x, y } : n)) }));
   }
 
+  /* ---------- saved plans ---------- */
+
+  function storeSaved(list: SavedPlan[], okText: string) {
+    if (writeStore(SAVED_KEY, JSON.stringify(list))) { setSaved(list); setSaveMsg({ ok: true, text: okText }); return true; }
+    setSaveMsg({ ok: false, text: 'The phone has no room to keep this. Delete a saved plan, or remove the photo, and try again.' });
+    return false;
+  }
+
+  function savePlan() {
+    const nm = name.trim();
+    if (!nm) return;
+    const entry = { name: nm, at: Date.now(), graph: raw, cellFt, stickFt, waste, photo: photoRaw, pipeFt: plan.pipeFt };
+    const existing = currentId !== null ? saved.find((p) => p.id === currentId) : undefined;
+    if (existing && existing.name === nm) {
+      storeSaved(saved.map((p) => (p.id === existing.id ? { ...entry, id: existing.id } : p)), `Updated “${nm}”`);
+    } else {
+      const id = Math.max(0, ...saved.map((p) => p.id)) + 1;
+      if (storeSaved([...saved, { ...entry, id }], `Saved “${nm}”`)) setCurrentId(id);
+    }
+  }
+
+  function openPlan(p: SavedPlan) {
+    hist.current = []; setHistLen(0); setSel(null); setCalibrating(false); setConfirmDel(null);
+    setRaw(p.graph); setPhotoRaw(p.photo); setWaste(p.waste);
+    const ci = cells.findIndex((c) => Math.abs(c * (metric ? FT_PER_M : 1) - p.cellFt) < 1e-6);
+    if (ci >= 0) { setCellIdx(ci); setCalib(0); } else setCalib(p.cellFt);
+    const si = sticks.findIndex((v) => Math.abs(v * (metric ? FT_PER_M : 1) - p.stickFt) < 1e-6);
+    setStickId(si >= 0 ? si : 0);
+    setName(p.name); setCurrentId(p.id);
+    setSaveMsg({ ok: true, text: `Opened “${p.name}”` });
+  }
+
+  function deletePlan(id: number) {
+    if (confirmDel !== id) { setConfirmDel(id); return; }
+    storeSaved(saved.filter((p) => p.id !== id), 'Deleted');
+    if (currentId === id) setCurrentId(null);
+    setConfirmDel(null);
+  }
+
   /* ---------- drawing ---------- */
 
   const grid = [];
@@ -394,7 +447,38 @@ export default function PipePlanCalc() {
 
       <div className="row">
         <button className="share" onClick={undo} disabled={histLen === 0} style={{ opacity: histLen ? 1 : 0.45 }}>Undo</button>
-        <button className="share" onClick={() => { commit(EXAMPLE); setSel(null); }}>Start over</button>
+        <button className="share" onClick={() => { commit(EXAMPLE); setSel(null); setCurrentId(null); setName(''); }}>Start over</button>
+      </div>
+
+      <div style={{ borderTop: '1px solid var(--line)', marginTop: 12, paddingTop: 10 }}>
+        <b>Save this plan</b>
+        <div className="row" style={{ alignItems: 'flex-end', marginTop: 6 }}>
+          <Field label="Name" value={name} onChange={(v) => { setName(v); setSaveMsg(null); }} />
+          <div style={{ flex: 'none' }}>
+            <button className="share" style={{ marginTop: 0, opacity: name.trim() ? 1 : 0.45 }} disabled={!name.trim()} onClick={savePlan}>
+              {currentId !== null && saved.some((p) => p.id === currentId && p.name === name.trim()) ? 'Update' : 'Save'}
+            </button>
+          </div>
+        </div>
+        {saveMsg && <div className={saveMsg.ok ? 'ok' : 'bad'} style={{ fontSize: 13, marginTop: 6 }}>{saveMsg.text}</div>}
+        {saved.length > 0 && (
+          <table>
+            <tbody>
+              {saved.slice().sort((a, b) => b.at - a.at).map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <b>{p.name}</b>{p.id === currentId ? ' (open)' : ''}
+                    <div className="sub">{fmtFt(p.pipeFt, metric, 1)} of pipe, {new Date(p.at).toLocaleDateString()}{p.photo ? ', with photo' : ''}</div>
+                  </td>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <button className="share" style={{ marginTop: 0, marginRight: 6 }} onClick={() => openPlan(p)}>Open</button>
+                    <button className="share" style={{ marginTop: 0 }} onClick={() => deletePlan(p.id)}>{confirmDel === p.id ? 'Tap to delete' : 'Delete'}</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {selNode && (

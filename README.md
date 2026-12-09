@@ -58,7 +58,8 @@ change your choices.
 - **Pipe plan:** drag points on a grid with your finger to lay out a pipe route, then tap a point or pipe to add
   valves, caps, tees and bends. Fittings are worked out from how the pipes meet, and a parts list (pipe lengths,
   elbows, tees, valves, caps, couplings) updates as you move things. Has undo and a 45° snap. You can also pick a photo of the wall or room, set its scale from something you
-  can measure, and trace the pipe over it; the photo stays on your phone.
+  can measure, and trace the pipe over it; the photo stays on your phone. Plans can be saved
+  under a name and opened again later.
 - **Wire gauge:** smallest AWG for a load, voltage, distance and allowed voltage drop, checked against NEC 310.16
   ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads. Small wire is also held to the 15, 20 and 30 A
   breaker limits of NEC 240.4(D).

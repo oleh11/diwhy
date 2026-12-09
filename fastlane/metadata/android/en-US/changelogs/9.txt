@@ -1,0 +1,2 @@
+* Pipe plan: save plans under a name, open them again later, and delete the ones you no longer need
+* Saved plans keep the layout, scale and any traced photo, and stay on your phone

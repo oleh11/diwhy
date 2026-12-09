@@ -12,6 +12,12 @@ function write(key: string, value: string) {
   try { localStorage.setItem(PREFIX + key, value); } catch { /* storage unavailable: keep working in memory */ }
 }
 
+/** Raw storage for data a screen manages itself (such as saved plans). Writing says whether the device accepted it. */
+export function readStore(key: string): string | null { return read(key); }
+export function writeStore(key: string, value: string): boolean {
+  try { localStorage.setItem(PREFIX + key, value); return true; } catch { return false; }
+}
+
 interface Settings {
   units: UnitSystem;
   setUnits: (u: UnitSystem) => void;
