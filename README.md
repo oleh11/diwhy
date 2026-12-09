@@ -1,0 +1,54 @@
+# DiWHY
+
+Offline calculators for DIYers, as an Android app. Measure twice.
+
+Pick from dropdowns, type only the measurements you have, and get the answer with a diagram that redraws as you
+change your choices.
+
+## Calculators
+
+- **Pipe cut:** cut length of copper pipe between two Viega ProPress fittings. Choose pipe size, the fitting at each
+  end (90° and 45° elbows, couplings with a center stop or slip couplings, reducers, reducing elbows, tees in the run
+  or branch) and the center-to-center distance. It also shows the insertion depth to mark on the pipe.
+- **Pipe repair:** length of the new piece when cutting out a damaged section, using two slip couplings. You measure
+  the gap between the cut ends.
+- **Wire gauge:** smallest AWG for a load, voltage, distance and allowed voltage drop, checked against NEC 310.16
+  ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads.
+- **Paint:** gallons for a room, minus doors and windows, with optional ceiling and number of coats.
+- **Concrete:** cubic yards and bag counts for a slab or footing, with waste.
+- **Tile:** tile and box counts for an area, with waste and a diagram that shades the cut tiles.
+
+## Data sources and accuracy
+
+Fitting dimensions come from Viega's *SM-PP 0926 ProPress Systems* submittal (Dimensional Documents: models 2915,
+2915.2, 2915.3, 2916, 2916.3, 2918, 2926) and the ProPress minimum insertion depth chart. They are copied here as facts
+for the calculator; check the current Viega literature before relying on them. Other brands differ.
+
+`npm test` cross-checks every table value against the insertion-depth chart. A few tee ports whose printed values
+disagree with the fitting's own overall length (six alternate-drawing tees and one value on tee 79660) fall back to
+overall length minus insertion depth, and the app flags them on screen. See `src/data/propress.ts` for the rules.
+
+These are planning estimates. Electrical results in particular depend on local code, breaker size, temperature and
+bundling, so have a licensed electrician check mains and panel work.
+
+## Build
+
+Requires Node 20+ and, for the Android build, the Android SDK and a JDK.
+
+```
+npm install
+npm test            # calculator and data checks
+npm run build       # type-check and build the web app into dist/
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Add your own
+`android/local.properties` with `sdk.dir=...` if Gradle can't find the SDK.
+
+`icon/render.cjs` regenerates the launcher icons from `icon/glyph.txt` using an installed Chrome or Edge.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
