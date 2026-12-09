@@ -1,4 +1,4 @@
-import { patioPlan, patioSteps, type PatioType, type Material } from '../calc/patio';
+import { patioPlan, patioSteps, recommendedBaseIn, type PatioType, type Climate, type Soil, type Material } from '../calc/patio';
 import Field, { SelectField, num, allPositive } from './Field';
 import { PatioDiagram } from './Diagrams';
 import ShareButton from './Share';
@@ -10,9 +10,14 @@ const TYPES: { value: PatioType; label: string }[] = [
   { value: 'concrete', label: 'Concrete slab' },
   { value: 'gravel', label: 'Gravel' },
 ];
-const BASES = [
-  { value: 4, note: 'typical, firm well-drained soil' },
-  { value: 6, note: 'clay, soft soil or frost' },
+const CLIMATES: { value: Climate; label: string }[] = [
+  { value: 'mild', label: 'Mild, ground rarely freezes' },
+  { value: 'freezing', label: 'Freezing winters' },
+  { value: 'severe', label: 'Severe, deep frost' },
+];
+const SOILS: { value: Soil; label: string }[] = [
+  { value: 'firm', label: 'Firm, well-drained (sand, gravel, loam)' },
+  { value: 'clay', label: 'Clay or soft, slow to drain' },
 ];
 const PAVERS = [
   { id: '4x8', w: 4, l: 8 }, { id: '6x9', w: 6, l: 9 }, { id: '6x6', w: 6, l: 6 }, { id: '12x12', w: 12, l: 12 },
@@ -31,7 +36,11 @@ export default function PatioCalc() {
   const type: PatioType = TYPES.some((t) => t.value === typeRaw) ? (typeRaw as PatioType) : 'pavers';
   const [len, setLen] = usePersisted(k('len'), metric ? '4' : '12');
   const [wid, setWid] = usePersisted(k('wid'), metric ? '3.5' : '12');
-  const [base, setBase] = usePersisted('patio.base', 6);
+  const [climateRaw, setClimate] = usePersisted<string>('patio.climate', 'freezing');
+  const [soilRaw, setSoil] = usePersisted<string>('patio.soil', 'firm');
+  const climate: Climate = CLIMATES.some((c) => c.value === climateRaw) ? (climateRaw as Climate) : 'freezing';
+  const soil: Soil = soilRaw === 'clay' ? 'clay' : 'firm';
+  const base = recommendedBaseIn(climate, soil);
   const [paver, setPaver] = usePersisted('patio.paver', '6x9');
   const [thick, setThick] = usePersisted('patio.thick', 2.375);
   const [waste, setWaste] = usePersisted('patio.waste', 10);
@@ -40,12 +49,12 @@ export default function PatioCalc() {
 
   const L = toFt(num(len), metric), W = toFt(num(wid), metric);
   const pv = PAVERS.find((p) => p.id === paver) ?? PAVERS[1];
-  const input = { type, lengthFt: L, widthFt: W, baseIn: base, paverThicknessIn: thick, paverWidthIn: pv.w, paverLengthIn: pv.l, wastePct: waste, againstHouse: house };
+  const input = { climate, type, lengthFt: L, widthFt: W, baseIn: base, paverThicknessIn: thick, paverWidthIn: pv.w, paverLengthIn: pv.l, wastePct: waste, againstHouse: house, metric };
   const ok = allPositive(L, W);
   const p = ok ? patioPlan(input) : null;
 
   const d = (n: number) => (metric ? sizeIn(n, true) : fmtIn(n, false, 8));
-  const fmt = { inch: d, ft: (f: number) => fmtFt(f, metric, 1) };
+  const fmt = { inch: d, ft: (f: number) => fmtFt(f, metric, 1), metric };
   const q = (m: Material) => {
     switch (m.unit) {
       case 'cuyd': return fmtCuYd(m.qty, metric);
@@ -77,8 +86,8 @@ export default function PatioCalc() {
         <Field label={`Length along house (${unit})`} value={len} onChange={setLen} />
         <Field label={`Width out from house (${unit})`} value={wid} onChange={setWid} />
       </div>
-      <SelectField label="Compacted gravel base" value={String(base)} onChange={(v) => setBase(Number(v))}
-        options={BASES.map((o) => ({ value: String(o.value), label: `${sizeIn(o.value, metric)}, ${o.note}` }))} />
+      <SelectField label="Winter climate" value={climate} onChange={setClimate} options={CLIMATES} />
+      <SelectField label="Soil" value={soil} onChange={setSoil} options={SOILS} />
       {type === 'pavers' && (
         <>
           <SelectField label="Paver size" value={paver} onChange={setPaver}
@@ -98,7 +107,7 @@ export default function PatioCalc() {
         <>
           <div className="result">Dig {d(p.digDepthIn)}</div>
           <div className="sub">
-            {fmtSqFt(p.areaSqFt, metric)} patio, {fmtCuYd(p.excavationCuYd, metric)} of soil to remove.
+            {fmtSqFt(p.areaSqFt, metric)} patio, {d(base)} compacted base for this climate and soil, {fmtCuYd(p.excavationCuYd, metric)} of soil to remove.
             Surface falls {d(p.slopeDropIn)} across the width, away from the house.
           </div>
           <h3>Materials</h3>
@@ -120,7 +129,7 @@ export default function PatioCalc() {
         <div className="err">Enter the length and width in {metric ? 'metres' : 'feet'}.</div>
       )}
       <div className="warn">
-        Typical figures: 4 to 6 in compacted base, 1 in sand bed, 4 in slab. Local frost depth, soil and building code vary,
+        Typical figures: 4 to 6 in compacted base (8 in for clay with severe winters), 1 in sand bed, 4 in slab. Local frost depth, soil and building code vary,
         so use a deeper base where the ground freezes or drains poorly, and check permits. Base stone includes about 20% extra for
         compaction. Quantities are estimates; weights assume 1.4 tons per cu yd.
       </div>

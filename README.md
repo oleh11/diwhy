@@ -73,7 +73,7 @@ change your choices.
 - **Deck:** boards, joists and screws for the decking, from board width, gap, stock length and joist spacing.
 - **Fence:** posts, rails, pickets and post concrete for a run.
 - **Patio:** a build plan for pavers on a compacted base, a concrete slab or gravel: excavation depth, base, sand bed,
-  edge restraint, a 1/8 in per ft drainage slope, a materials list (stone, sand, pavers, joint sand, concrete, forms) and ordered
+  edge restraint (base depth set by your winter climate and soil), a 1/8 in per ft drainage slope, a materials list (stone, sand, pavers, joint sand, concrete, forms) and ordered
   steps, with a to-scale cross-section. Typical depths only; local frost depth and code vary.
 
 Every calculator can switch between imperial and metric (Settings), remembers your last values, and has a

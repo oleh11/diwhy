@@ -1,0 +1,2 @@
+* Patio: pick your winter climate and soil, and the base depth and frost advice follow
+* Patio labels, paver sizes and steps now read properly in metric

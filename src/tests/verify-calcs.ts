@@ -3,7 +3,7 @@ import { pipeCutLength, pipeCutFromFaceToFace } from '../calc/pipe';
 import { ohmsPer1000ft, evaluateWire } from '../calc/wire';
 import { paintNeeded } from '../calc/paint';
 import { concreteNeeded } from '../calc/concrete';
-import { patioPlan, patioSteps } from '../calc/patio';
+import { patioPlan, patioSteps, recommendedBaseIn } from '../calc/patio';
 import { tileNeeded } from '../calc/tile';
 import { SIZES, SizeId, KindId, fittingTakeoff, variantsFor, insertionDepth, REDUCING_ELBOWS, teePortTakeoff } from '../data/propress';
 import { TEES, REDUCERS } from '../data/propressTables';
@@ -238,5 +238,9 @@ check('patio gravel dig depth = 2 + 4', pgv.digDepthIn === 6);
 check('patio gravel fabric covers the dig area', near(pgv.fabricSqFt, 136.5, 1e-9));
 check('patio without house has full edge', patioPlan({ ...patBase, againstHouse: false }).edgeFt === 44);
 
+check('patio base: mild firm 4, freezing firm 6, clay 6, severe clay 8', recommendedBaseIn('mild','firm')===4 && recommendedBaseIn('freezing','firm')===6 && recommendedBaseIn('mild','clay')===6 && recommendedBaseIn('severe','clay')===8);
+check('patio frost step only where the ground freezes',
+  patioSteps({ ...patBase, climate: 'freezing' }, pp, { inch: String, ft: String }).some((s) => /freezes/.test(s)) &&
+  !patioSteps({ ...patBase, climate: 'mild' }, pp, { inch: String, ft: String }).some((s) => /freezes/.test(s)));
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('All checks passed');
