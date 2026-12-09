@@ -93,7 +93,7 @@ export interface PipeEnd {
   bigHere: boolean;
 }
 
-export function PipeDiagram({ c2c, cut, left, right }: { c2c: string; cut: string; left: PipeEnd; right: PipeEnd }) {
+export function PipeDiagram({ c2c, cut, left, right, mark }: { c2c: string; cut: string; left: PipeEnd; right: PipeEnd; mark: string }) {
   const cxL = 46, cxR = 274, vis = 16;
   return (
     <Svg h={178}>
@@ -106,6 +106,7 @@ export function PipeDiagram({ c2c, cut, left, right }: { c2c: string; cut: strin
       <g transform={`translate(${2 * cxR} 0) scale(-1 1)`}>
         <Glyph kind={right.kind} cx={cxR} bigHere={right.bigHere} />
       </g>
+      <text x={160} y={108} textAnchor="middle" className="small">Mark {mark} from each pipe end</text>
       <text x={cxL} y={136} textAnchor="middle" className="small">{left.label}</text>
       <text x={cxR} y={136} textAnchor="middle" className="small">{right.label}</text>
       <DimH x1={cxL} x2={cxL + vis} y={156} label="" />
@@ -246,6 +247,115 @@ export function TileDiagram({ length, width, cols, rows, tile }: {
       <DimH x1={x0} x2={x0 + w} y={20} label={`Length ${length}`} />
       <DimV x={x0 - 8} y1={y0} y2={y0 + h} label={`Width ${width}`} />
       <text x={160} y={136} textAnchor="middle" className="small">{tile} tiles, cut tiles shaded</text>
+    </Svg>
+  );
+}
+
+/* ---------- Stairs ---------- */
+
+export function StairsDiagram({ rise, run, risers, riser }: { rise: string; run: string; risers: number; riser: string }) {
+  const n = Math.max(1, Math.min(risers, 24));
+  const x0 = 70, y0 = 112, w = 200, h = 84;
+  const sw = w / n, sh = h / n;
+  let d = `M${x0},${y0}`;
+  for (let i = 0; i < n; i++) d += ` V${y0 - sh * (i + 1)} H${x0 + sw * (i + 1)}`;
+  d += ` V${y0} Z`;
+  return (
+    <Svg h={146}>
+      <path className="floor" d={d} />
+      <line className="center" x1={x0} y1={y0} x2={x0 + w} y2={y0 - h} />
+      <DimV x={x0 + w + 12} y1={y0 - h} y2={y0} label="" />
+      <text x={x0 + w + 16} y={y0 - h / 2 + 4} className="strong" textAnchor="start">{rise}</text>
+      <DimH x1={x0} x2={x0 + w} y={134} label={`Run ${run}`} />
+      <text x={x0 - 8} y={30} className="small" textAnchor="start">{risers} risers of {riser}</text>
+    </Svg>
+  );
+}
+
+/* ---------- Lumber ---------- */
+
+export function LumberDiagram({ length, width, thickness }: { length: string; width: string; thickness: string }) {
+  return (
+    <Svg h={140}>
+      <polygon className="slabTop" points="60,64 230,64 268,38 98,38" />
+      <polygon className="slabFront" points="60,64 230,64 230,78 60,78" />
+      <polygon className="slabSide" points="230,64 268,38 268,52 230,78" />
+      <DimH x1={60} x2={230} y={116} label={`Length ${length}`} />
+      <text x={296} y={34} textAnchor="middle" className="small">Width</text>
+      <text x={296} y={48} textAnchor="middle" className="small">{width}</text>
+      <DimV x={50} y1={64} y2={78} label={thickness} />
+    </Svg>
+  );
+}
+
+/* ---------- Drywall ---------- */
+
+export function DrywallDiagram({ sheets, size, area }: { sheets: number; size: string; area: string }) {
+  const shown = Math.min(sheets, 16);
+  const perRow = 8;
+  const rows = Math.ceil(shown / perRow);
+  const sw = 30, sh = 44, gap = 4;
+  const x0 = (320 - (Math.min(shown, perRow) * (sw + gap) - gap)) / 2;
+  const items: ReactNode[] = [];
+  for (let i = 0; i < shown; i++) {
+    items.push(<rect key={i} className="wall" x={x0 + (i % perRow) * (sw + gap)} y={30 + Math.floor(i / perRow) * (sh + gap)} width={sw} height={sh} />);
+  }
+  return (
+    <Svg h={130}>
+      <text x={160} y={16} textAnchor="middle" className="strong">{sheets} sheet{sheets === 1 ? '' : 's'} of {size}</text>
+      {items}
+      <text x={160} y={30 + rows * (sh + gap) + 14} textAnchor="middle" className="small">
+        {sheets > shown ? `${sheets - shown} more not drawn, ` : ''}{area} to cover
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- Deck ---------- */
+
+export function DeckDiagram({ length, width, rows, joists }: { length: string; width: string; rows: number; joists: number }) {
+  const x0 = 92, y0 = 28, w = 200, h = 84;
+  const nr = Math.max(2, Math.min(rows, 22));
+  const nj = Math.max(2, Math.min(joists, 16));
+  const lines: ReactNode[] = [];
+  for (let i = 1; i < nr; i++) lines.push(<line key={`b${i}`} x1={x0} y1={y0 + (h / nr) * i} x2={x0 + w} y2={y0 + (h / nr) * i} />);
+  const js: ReactNode[] = [];
+  for (let i = 0; i < nj; i++) js.push(<line key={`j${i}`} className="center" x1={x0 + (w / (nj - 1)) * i} y1={y0 - 4} x2={x0 + (w / (nj - 1)) * i} y2={y0 + h + 4} />);
+  return (
+    <Svg h={146}>
+      <rect className="floor" x={x0} y={y0} width={w} height={h} />
+      <g className="grid">{lines}</g>
+      {js}
+      <DimH x1={x0} x2={x0 + w} y={18} label={`Length ${length}`} />
+      <DimV x={x0 - 8} y1={y0} y2={y0 + h} label={`Width ${width}`} />
+      <text x={160} y={136} textAnchor="middle" className="small">{rows} rows of boards, {joists} joists (dashed)</text>
+    </Svg>
+  );
+}
+
+/* ---------- Fence ---------- */
+
+export function FenceDiagram({ run, posts, pickets, height }: { run: string; posts: number; pickets: number; height: string }) {
+  const x0 = 40, x1 = 280, top = 34, ground = 100;
+  const np = Math.max(2, Math.min(posts, 12));
+  const items: ReactNode[] = [];
+  const nk = Math.min(pickets, 40);
+  for (let i = 0; i < nk; i++) {
+    const x = x0 + 4 + ((x1 - x0 - 8) / nk) * i;
+    items.push(<rect key={`k${i}`} className="wall" x={x} y={top + 2} width={(x1 - x0 - 8) / nk - 1.5} height={ground - top - 2} />);
+  }
+  const ps: ReactNode[] = [];
+  for (let i = 0; i < np; i++) ps.push(<rect key={`p${i}`} className="fit" x={x0 + ((x1 - x0 - 6) / (np - 1)) * i} y={top - 6} width={6} height={ground - top + 18} />);
+  return (
+    <Svg h={146}>
+      <line className="center" x1={x0 - 10} y1={ground} x2={x1 + 10} y2={ground} />
+      {items}
+      <rect className="pipe" x={x0} y={top + 8} width={x1 - x0} height={4} />
+      <rect className="pipe" x={x0} y={ground - 14} width={x1 - x0} height={4} />
+      {ps}
+      <DimH x1={x0} x2={x1} y={18} label={`Run ${run}`} />
+      <DimV x={x0 - 14} y1={top} y2={ground} label={height} />
+      <text x={160} y={136} textAnchor="middle" className="small">{posts} posts, {pickets} pickets</text>
     </Svg>
   );
 }

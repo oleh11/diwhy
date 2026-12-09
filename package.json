@@ -3,7 +3,7 @@
   "description": "Offline calculators for DIYers: pipe cut lengths, wire gauge and more",
   "private": true,
   "license": "GPL-3.0-or-later",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,8 +13,10 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/cli": "^8.5.0",
     "@capacitor/core": "^8.5.0",
+    "@capacitor/share": "^8.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

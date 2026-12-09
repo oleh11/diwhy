@@ -7,6 +7,12 @@ import { tileNeeded } from '../calc/tile';
 import { SIZES, SizeId, KindId, fittingTakeoff, variantsFor, insertionDepth, REDUCING_ELBOWS, teePortTakeoff } from '../data/propress';
 import { TEES, REDUCERS } from '../data/propressTables';
 import { repairPiece } from '../calc/repair';
+import { stairsNeeded } from '../calc/stairs';
+import { boardFeet } from '../calc/lumber';
+import { drywallNeeded } from '../calc/drywall';
+import { deckNeeded } from '../calc/deck';
+import { fenceNeeded } from '../calc/fence';
+import { toFt, fmtFt, fmtIn, fmtGal, fmtCuYd, parseLen } from '../units';
 
 let failed = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -133,6 +139,56 @@ check('tile 80 exact', near(t.exactTiles, 80, 1e-9));
 check('tile 88 with waste, 9 boxes', t.tiles === 88 && t.boxes === 9, `got ${t.tiles}/${t.boxes}`);
 const t2 = tileNeeded({ areaLengthFt: 10, areaWidthFt: 8, tileWidthIn: 6, tileHeightIn: 24, wastePct: 0, boxSqFt: 0 });
 check('tile 6x24 = 80 tiles, no box count', t2.tiles === 80 && t2.boxes === null, `got ${t2.tiles}`);
+
+// NEC 240.4(D): 12 AWG copper is limited to a 20 A breaker even though the table says 25 A
+const d1 = evaluateWire({ amps: 25, volts: 240, distanceFt: 10, maxDropPct: 3, metal: 'copper', continuous: false });
+check('25 A load needs 10 AWG, not 12 (breaker cap)', d1.recommended?.gauge.awg === 10 && d1.recommended.usable === 30, JSON.stringify(d1.recommended?.gauge));
+const d2 = evaluateWire({ amps: 20, volts: 240, distanceFt: 10, maxDropPct: 3, metal: 'copper', continuous: true });
+check('20 A continuous (25 A design) needs 10 AWG', d2.recommended?.gauge.awg === 10);
+const d3 = evaluateWire({ amps: 20, volts: 240, distanceFt: 10, maxDropPct: 3, metal: 'copper', continuous: false });
+check('20 A non-continuous fits 12 AWG', d3.recommended?.gauge.awg === 12 && d3.recommended.usable === 20);
+const d4 = evaluateWire({ amps: 15, volts: 240, distanceFt: 10, maxDropPct: 3, metal: 'aluminum', continuous: false });
+check('aluminum 12 AWG is capped at 15 A', d4.rows.find((r) => r.gauge.awg === 12)?.usable === 15 && d4.rows.find((r) => r.gauge.awg === 8)?.usable === 30);
+
+// Stairs: 108 in rise at about 7.25 in -> 15 risers of 7.2 in, 14 treads of 10 in
+const st = stairsNeeded({ totalRiseIn: 108, targetRiserIn: 7.25, treadIn: 10 });
+check('stairs 15 risers, 14 treads', st.risers === 15 && st.treads === 14, JSON.stringify([st.risers, st.treads]));
+check('stairs riser 7.2, run 140', near(st.riser, 7.2, 1e-9) && st.runIn === 140);
+check('stairs stringer 176.8 in', near(st.stringerIn, 176.82, 0.01), 'got ' + st.stringerIn);
+check('stairs ok flags', st.riserOk && st.treadOk && st.comfortOk);
+check('stairs 8 in riser fails code', !stairsNeeded({ totalRiseIn: 96, targetRiserIn: 8, treadIn: 10 }).riserOk);
+check('stairs 9 in tread fails code', !stairsNeeded({ totalRiseIn: 108, targetRiserIn: 7.25, treadIn: 9 }).treadOk);
+
+// Board feet: 1 x 6 x 8 ft = 4 bf each; 10 pieces = 40; with 15% = 46
+const bf = boardFeet({ thicknessIn: 1, widthIn: 6, lengthFt: 8, pieces: 10, wastePct: 15 });
+check('board feet 4 each, 40 net, 46 with waste', bf.perPiece === 4 && bf.net === 40 && near(bf.withWaste, 46, 1e-9));
+
+// Drywall: 12 x 10 room, 8 ft walls, 1 door, 2 windows = 302 sq ft; 10% waste, 4x8 sheets -> 11; with ceiling -> 15
+const dw = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, doors: 1, windows: 2, ceiling: false, sheetWidthFt: 4, sheetLengthFt: 8, wastePct: 10 });
+check('drywall 302 sq ft -> 11 sheets', dw.wallNet === 302 && dw.sheets === 11, JSON.stringify(dw));
+const dw2 = drywallNeeded({ roomLengthFt: 12, roomWidthFt: 10, heightFt: 8, doors: 1, windows: 2, ceiling: true, sheetWidthFt: 4, sheetLengthFt: 8, wastePct: 10 });
+check('drywall with ceiling -> 15 sheets', dw2.sheets === 15, 'got ' + dw2.sheets);
+
+// Deck: 16 x 12, 5.5 in boards, 1/8 in gap -> 26 rows; 16 ft stock, 10% waste -> 29; joists 16 in oc -> 13; screws 710
+const dk = deckNeeded({ lengthFt: 16, widthFt: 12, boardWidthIn: 5.5, gapIn: 0.125, stockLengthFt: 16, joistSpacingIn: 16, wastePct: 10 });
+check('deck 26 rows, 29 boards, 13 joists, 710 screws', dk.rows === 26 && dk.boards === 29 && dk.joists === 13 && dk.screws === 710, JSON.stringify(dk));
+const dk2 = deckNeeded({ lengthFt: 20, widthFt: 12, boardWidthIn: 5.5, gapIn: 0.125, stockLengthFt: 16, joistSpacingIn: 16, wastePct: 0 });
+check('deck 20 ft needs two pieces per row on 16 ft stock', dk2.piecesPerRow === 2 && dk2.boards === 52, JSON.stringify(dk2));
+
+// Fence: 50 ft, 8 ft spacing -> 7 sections, 8 posts; 6 ft tall -> 3 rails each = 21; 5.5 in pickets with 1/4 in gap -> 105
+const fc = fenceNeeded({ runFt: 50, postSpacingFt: 8, heightFt: 6, picketWidthIn: 5.5, picketGapIn: 0.25 });
+check('fence 7 sections, 8 posts, 21 rails, 105 pickets', fc.sections === 7 && fc.posts === 8 && fc.rails === 21 && fc.pickets === 105, JSON.stringify(fc));
+check('fence concrete 19 bags of 80 lb', fc.bags === 19 && near(fc.cuFtPerPost, 1.381, 0.001), JSON.stringify(fc));
+check('fence 4 ft tall uses 2 rails', fenceNeeded({ runFt: 16, postSpacingFt: 8, heightFt: 4, picketWidthIn: 5.5, picketGapIn: 0.25 }).rails === 4);
+
+// Units
+check('10 ft = 3.05 m', fmtFt(10, true) === '3.05 m' && fmtFt(10, false) === '10 ft');
+check('1 m = 3.281 ft', near(toFt(1, true), 3.2808, 1e-4) && toFt(7, false) === 7);
+check('1 in = 25.4 mm', fmtIn(1, true) === '25.4 mm' && fmtIn(1.375, false) === '1 3/8\"');
+check('1 gal = 3.8 L', fmtGal(1, true) === '3.8 L');
+check('1 cu yd = 0.76 m3', fmtCuYd(1, true).startsWith('0.76'));
+check('parse 25.4 mm = 1 in', near(parseLen('25.4', true, parseInches)!, 1, 1e-9));
+check('parse mm junk', parseLen('', true, parseInches) === null && parseLen('x', true, parseInches) === null);
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('All checks passed');

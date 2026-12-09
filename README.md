@@ -17,14 +17,16 @@
 ## 📱 App Preview
 
 <p align="center">
-  <img src="assets/screens/1-pipe-cut.png" width="32%" alt="Pipe cut" />
-  <img src="assets/screens/2-pipe-repair.png" width="32%" alt="Pipe repair" />
-  <img src="assets/screens/3-wire-gauge.png" width="32%" alt="Wire gauge" />
+  <img src="assets/screens/1-pipe-cut.png" width="24%" alt="Pipe cut" />
+  <img src="assets/screens/2-pipe-repair.png" width="24%" alt="Pipe repair" />
+  <img src="assets/screens/3-wire-gauge.png" width="24%" alt="Wire gauge" />
+  <img src="assets/screens/4-stairs.png" width="24%" alt="Stairs" />
 </p>
 <p align="center">
-  <img src="assets/screens/4-paint.png" width="32%" alt="Paint" />
-  <img src="assets/screens/5-concrete.png" width="32%" alt="Concrete" />
-  <img src="assets/screens/6-tile.png" width="32%" alt="Tile" />
+  <img src="assets/screens/5-deck.png" width="24%" alt="Deck" />
+  <img src="assets/screens/6-fence.png" width="24%" alt="Fence" />
+  <img src="assets/screens/7-paint-light.png" width="24%" alt="Paint, light theme" />
+  <img src="assets/screens/8-tile.png" width="24%" alt="Tile" />
 </p>
 
 ---
@@ -54,10 +56,21 @@ change your choices.
 - **Pipe repair:** length of the new piece when cutting out a damaged section, using two slip couplings. You measure
   the gap between the cut ends.
 - **Wire gauge:** smallest AWG for a load, voltage, distance and allowed voltage drop, checked against NEC 310.16
-  ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads.
+  ampacity (75 °C column). Copper or aluminum, with a 125% option for continuous loads. Small wire is also held to the 15, 20 and 30 A
+  breaker limits of NEC 240.4(D).
 - **Paint:** gallons for a room, minus doors and windows, with optional ceiling and number of coats.
-- **Concrete:** cubic yards and bag counts for a slab or footing, with waste.
 - **Tile:** tile and box counts for an area, with waste and a diagram that shades the cut tiles.
+- **Drywall:** sheets for the walls and optional ceiling, with sheet size and waste.
+- **Concrete:** cubic yards and bag counts for a slab or footing, with waste.
+- **Stairs:** risers, treads, run and stringer length from the floor-to-floor rise, checked against the US residential
+  code limits (7-3/4 in riser, 10 in tread) and the 2 x riser + tread comfort rule.
+- **Lumber:** board feet from rough thickness, width, length and count, with waste.
+- **Deck:** boards, joists and screws for the decking, from board width, gap, stock length and joist spacing.
+- **Fence:** posts, rails, pickets and post concrete for a run.
+
+Every calculator can switch between imperial and metric (Settings), remembers your last values, and has a
+**Share result** button. The theme is dark, light or follows the phone. Long-pressing the app icon gives shortcuts
+to Pipe cut, Wire gauge, Paint and Concrete.
 
 ## Data sources and accuracy
 

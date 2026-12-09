@@ -24,7 +24,11 @@ The App requests no Android permissions.
 
 ## Data stored on your device
 
-The App does not save your inputs. Anything you type is kept in memory only while the App is open.
+To save you retyping, the App remembers the values you last entered in each calculator, your last open calculator, and your unit (imperial or metric) and theme (dark, light or follow phone) choices. These are kept only in the App's private storage on your device and are never sent anywhere. Clearing the App's data in Android Settings removes them.
+
+## Sharing
+
+The "Share result" button opens Android's share sheet with a short text summary of the result. You choose where it goes. The App does not send it anywhere itself.
 
 ## Children
 

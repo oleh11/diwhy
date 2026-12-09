@@ -20,6 +20,15 @@ const AMPACITY_75C: Record<Metal, Record<number, number>> = {
   aluminum: { 12: 20, 10: 30, 8: 40, 6: 50, 4: 65, 3: 75, 2: 90, 1: 100, 0: 120, [-1]: 135, [-2]: 155, [-3]: 180 },
 };
 
+/**
+ * NEC 240.4(D): overcurrent protection for small conductors is capped regardless of table ampacity.
+ * 14 Cu / 12 Al: 15 A. 12 Cu / 10 Al: 20 A. 10 Cu / 8 Al: 30 A.
+ */
+const SMALL_CONDUCTOR_BREAKER_MAX: Record<Metal, Record<number, number>> = {
+  copper: { 14: 15, 12: 20, 10: 30 },
+  aluminum: { 12: 15, 10: 20, 8: 30 },
+};
+
 const RESISTIVITY_20C = { copper: 1.724e-8, aluminum: 2.82e-8 }; // ohm-metres
 const TEMP_COEFF = { copper: 0.00393, aluminum: 0.00403 };
 
@@ -52,7 +61,10 @@ export interface WireRow {
   gauge: Gauge;
   dropVolts: number;
   dropPct: number;
+  /** NEC 310.16 table value at 75 C. */
   ampacity: number | null;
+  /** The most the circuit may carry: the table value, or the 240.4(D) breaker cap for small wire. */
+  usable: number;
   okDrop: boolean;
   okAmpacity: boolean;
 }
@@ -66,13 +78,16 @@ export function evaluateWire(input: WireInput): { rows: WireRow[]; recommended: 
     // Round trip: current flows out and back, so 2x the one-way distance.
     const dropVolts = (2 * input.distanceFt * input.amps * ohmsPer1000ft(g.awg, input.metal)) / 1000;
     const dropPct = (dropVolts / input.volts) * 100;
+    const cap = SMALL_CONDUCTOR_BREAKER_MAX[input.metal][g.awg];
+    const usable = cap !== undefined ? Math.min(ampacity, cap) : ampacity;
     rows.push({
       gauge: g,
+      usable,
       dropVolts,
       dropPct,
       ampacity,
       okDrop: dropPct <= input.maxDropPct,
-      okAmpacity: ampacity >= designAmps,
+      okAmpacity: usable >= designAmps,
     });
   }
   const recommended = rows.find((r) => r.okDrop && r.okAmpacity) ?? null;

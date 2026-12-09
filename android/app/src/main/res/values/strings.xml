@@ -4,4 +4,12 @@
     <string name="title_activity_main">DiWHY</string>
     <string name="package_name">com.diwhy.app</string>
     <string name="custom_url_scheme">com.diwhy.app</string>
+    <string name="shortcut_pipe_short">Pipe cut</string>
+    <string name="shortcut_pipe_long">Pipe cut length</string>
+    <string name="shortcut_wire_short">Wire gauge</string>
+    <string name="shortcut_wire_long">Wire gauge for amps and distance</string>
+    <string name="shortcut_paint_short">Paint</string>
+    <string name="shortcut_paint_long">Paint for a room</string>
+    <string name="shortcut_concrete_short">Concrete</string>
+    <string name="shortcut_concrete_long">Concrete for a slab</string>
 </resources>

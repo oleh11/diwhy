@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="pipe"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_pipe_short"
+        android:shortcutLongLabel="@string/shortcut_pipe_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="diwhy://tab/pipe"
+            android:targetPackage="com.diwhy.app"
+            android:targetClass="com.diwhy.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="wire"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_wire_short"
+        android:shortcutLongLabel="@string/shortcut_wire_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="diwhy://tab/wire"
+            android:targetPackage="com.diwhy.app"
+            android:targetClass="com.diwhy.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="paint"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_paint_short"
+        android:shortcutLongLabel="@string/shortcut_paint_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="diwhy://tab/paint"
+            android:targetPackage="com.diwhy.app"
+            android:targetClass="com.diwhy.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="concrete"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_concrete_short"
+        android:shortcutLongLabel="@string/shortcut_concrete_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="diwhy://tab/concrete"
+            android:targetPackage="com.diwhy.app"
+            android:targetClass="com.diwhy.app.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -6,7 +6,7 @@ SourceCode: https://github.com/oleh11/diwhy
 IssueTracker: https://github.com/oleh11/diwhy/issues
 
 AutoName: DiWHY
-Summary: Offline DIY calculators for pipe, wire, paint, concrete and tile
+Summary: Offline DIY calculators for pipe, wire, paint, tile, concrete and more
 Description: |
   DiWHY is a set of offline calculators for DIYers. Pick from dropdowns, type
   only the measurements you have, and get the answer with a diagram that
@@ -16,7 +16,8 @@ Description: |
   * Pipe cut for Viega ProPress copper: elbows, couplings, reducers and tees
   * Pipe repair: length of the new piece between two slip couplings
   * Wire gauge for load, voltage, distance and allowed voltage drop
-  * Paint, concrete and tile quantities
+  * Paint, tile, drywall, concrete, stairs, lumber, deck and fence
+  * Metric or imperial, dark or light theme
   * No permissions, no ads, no tracking
 
 RepoType: git
@@ -42,7 +43,26 @@ Builds:
       - npx cap sync android
     output: build/outputs/apk/release/app-release-unsigned.apk
 
+  - versionName: 0.2.0
+    versionCode: 2
+    commit: v0.2.0
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    gradle:
+      - yes
+    prebuild:
+      # Unused Firebase template code from Capacitor (no google-services.json is shipped)
+      - sed -i -e '/google-services/d' ../build.gradle
+      - sed -i -e '/com.google.gms.google-services/d' build.gradle
+      - cd ../..
+      - npm install
+      - npm run build
+      - npx cap sync android
+    output: build/outputs/apk/release/app-release-unsigned.apk
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1.0
-CurrentVersionCode: 1
+CurrentVersion: 0.2.0
+CurrentVersionCode: 2

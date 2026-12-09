@@ -1,0 +1,6 @@
+* New calculators: stairs, lumber board feet, drywall, deck and fence
+* Metric or imperial units, and a light or dark theme
+* Remembers your last values, and a Share result button
+* Long-press the icon for shortcuts to Pipe cut, Wire gauge, Paint and Concrete
+* Wire gauge now respects the 15, 20 and 30 A breaker limits of small wire
+* The app no longer declares the internet permission

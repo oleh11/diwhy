@@ -18,14 +18,31 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <b>Wire gauge</b>
 <ul>
 <li>Smallest AWG for your load, voltage, distance and allowed voltage drop, from 12 V car, RV and solar wiring up to 240 V circuits</li>
-<li>Checked against NEC ampacity, copper or aluminum, with a 125% option for continuous loads</li>
+<li>Checked against NEC ampacity and the small-wire breaker limits, copper or aluminum, with a 125% option for continuous loads</li>
 </ul>
 
-<b>Paint, concrete and tile</b>
+<b>Finishing</b>
 <ul>
 <li>Paint: gallons for a room, minus doors and windows, with coats and an optional ceiling</li>
-<li>Concrete: cubic yards and 40, 60 and 80 lb bag counts for slabs and footings</li>
 <li>Tile: tile and box counts with a waste factor, and a diagram that shades the cut tiles</li>
+<li>Drywall: sheets for the walls and ceiling, with the sheet size and waste you pick</li>
+</ul>
+
+<b>Building</b>
+<ul>
+<li>Concrete: cubic yards and bag counts for slabs and footings</li>
+<li>Stairs: number of risers and treads from the floor-to-floor rise, with code checks</li>
+<li>Lumber: board feet with a waste factor</li>
+<li>Deck: boards, joists and screws</li>
+<li>Fence: posts, rails, pickets and post concrete</li>
+</ul>
+
+<b>Made for the job site</b>
+<ul>
+<li>Imperial or metric, dark or light theme</li>
+<li>Remembers your last values for each calculator</li>
+<li>Share any result as text</li>
+<li>Long-press the app icon for shortcuts to the calculators you use most</li>
 </ul>
 
 <b>Good to know</b>
