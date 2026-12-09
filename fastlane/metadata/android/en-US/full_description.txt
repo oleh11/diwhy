@@ -41,6 +41,7 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <li>Lumber: board feet with a waste factor</li>
 <li>Deck: boards, joists and screws</li>
 <li>Fence: posts, rails, pickets and post concrete</li>
+<li>Patio: materials list and step-by-step build plan for pavers, a concrete slab or gravel, with a to-scale cross-section</li>
 </ul>
 
 <b>Made for the job site</b>

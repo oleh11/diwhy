@@ -379,3 +379,42 @@ export function FenceDiagram({ run, posts, pickets, height }: { run: string; pos
     </Svg>
   );
 }
+
+/* ---------- Patio cross-section ---------- */
+
+export interface PatioLayerDraw { cls: string; inches: number; label: string }
+
+/** Edge of a patio in section. Layer thicknesses and the 6 in base overhang are drawn to scale (7 px per inch). */
+export function PatioDiagram({ layers, dig, slope, restraint }: {
+  layers: PatioLayerDraw[]; dig: string; slope: string; restraint: boolean;
+}) {
+  const S = 7, top = 36, xL = 84, xEdge = 170, xBase = xEdge + 6 * S;
+  let y = top;
+  const rows = layers.map((l) => {
+    const h = l.inches * S;
+    const row = { ...l, y, h };
+    y += h;
+    return row;
+  });
+  const bottom = y;
+  const soilH = 26;
+  return (
+    <Svg h={Math.ceil(bottom + soilH + 8)}>
+      <rect className="lySoil" x={xL} y={top} width={320 - xL} height={bottom - top + soilH} />
+      {rows.map((r) => {
+        const base = r.cls === 'lyBase';
+        return (
+          <g key={r.cls + r.y}>
+            <rect className={r.cls} x={xL} y={r.y} width={(base ? xBase : xEdge) - xL} height={r.h} />
+            <line className="dim" x1={xEdge + 3} y1={r.y + r.h / 2} x2={218} y2={r.y + r.h / 2} />
+            <text x={222} y={r.y + r.h / 2 + 4}>{r.label}</text>
+          </g>
+        );
+      })}
+      {restraint && <rect className="lyEdge" x={xEdge} y={top} width={5} height={Math.min(rows[0].h + (rows[1]?.cls === 'lySand' ? rows[1].h : 0) + 6, bottom - top)} />}
+      <text x={xL + 4} y={bottom + 18} className="small">Compacted subgrade</text>
+      <text x={xL} y={top - 20} className="small">{slope}</text>
+      <DimV x={xL - 8} y1={top} y2={bottom} label={`Dig ${dig}`} />
+    </Svg>
+  );
+}

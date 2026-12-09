@@ -97,3 +97,10 @@ tr.pick td { color: var(--accent-text); font-weight: 700; }
 .zoomhint { font-size: 12px; }
 .zoomfull { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 10px; display: flex; flex-direction: column; margin: 0; }
 .zoomfull .zoomsvg { flex: 1; min-height: 0; height: 100%; }
+.dg .lySoil { fill: #6b5844; }
+.dg .lyBase { fill: #8d8f91; }
+.dg .lySand { fill: #d9bf84; }
+.dg .lyPaver { fill: #b4574a; }
+.dg .lySlab { fill: #aab0b5; }
+.dg .lyGravel { fill: #c3b9a2; }
+.dg .lyEdge { fill: #2f3a44; }

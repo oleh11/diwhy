@@ -12,6 +12,7 @@ import LumberCalc from './components/LumberCalc';
 import DrywallCalc from './components/DrywallCalc';
 import DeckCalc from './components/DeckCalc';
 import FenceCalc from './components/FenceCalc';
+import PatioCalc from './components/PatioCalc';
 import { SelectField } from './components/Field';
 import { useSettings, usePersisted, type ThemeChoice, type UnitSystem } from './settings';
 
@@ -38,6 +39,7 @@ const CATEGORIES: Category[] = [
     { id: 'lumber', label: 'Lumber', view: <LumberCalc /> },
     { id: 'deck', label: 'Deck', view: <DeckCalc /> },
     { id: 'fence', label: 'Fence', view: <FenceCalc /> },
+    { id: 'patio', label: 'Patio', view: <PatioCalc /> },
   ] },
 ];
 

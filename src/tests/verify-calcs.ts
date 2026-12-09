@@ -3,6 +3,7 @@ import { pipeCutLength, pipeCutFromFaceToFace } from '../calc/pipe';
 import { ohmsPer1000ft, evaluateWire } from '../calc/wire';
 import { paintNeeded } from '../calc/paint';
 import { concreteNeeded } from '../calc/concrete';
+import { patioPlan, patioSteps } from '../calc/patio';
 import { tileNeeded } from '../calc/tile';
 import { SIZES, SizeId, KindId, fittingTakeoff, variantsFor, insertionDepth, REDUCING_ELBOWS, teePortTakeoff } from '../data/propress';
 import { TEES, REDUCERS } from '../data/propressTables';
@@ -211,6 +212,31 @@ check('pipe plan 45 degree bend and cell scale', pg2.kinds.get(2) === 'elbow45' 
 const sl = stringerLayout({ totalRiseIn: 108, targetRiserIn: 7.25, treadIn: 10, thicknessIn: 1, boardWidthIn: 11.25 });
 check('stringer layout', sl.risers === 15 && near(sl.firstRiser, 6.2, 1e-9) && sl.notch.length === 30 && near(sl.topY, 107, 1e-9) && near(sl.run, 140, 1e-9) && near(sl.throat, 11.25 - 72 / Math.hypot(7.2, 10), 1e-9) && sl.throatOk, JSON.stringify({ t: sl.throat, len: sl.boardLenIn, stock: sl.stockFt }));
 check('stringer board is longer than the slope and rounds to even feet', sl.boardLenIn > 176 && sl.boardLenIn < 195 && sl.stockFt % 2 === 0 && sl.stockFt * 12 >= sl.boardLenIn, 'len ' + sl.boardLenIn);
+
+// Patio: 12 x 10 ft, 6 in base, 6 x 9 pavers 2 3/8 in thick, 10% waste, house on one long side
+const patBase = { type: 'pavers' as const, lengthFt: 12, widthFt: 10, baseIn: 6, paverThicknessIn: 2.375, paverWidthIn: 6, paverLengthIn: 9, wastePct: 10, againstHouse: true };
+const pp = patioPlan(patBase);
+check('patio pavers dig depth = 2.375 + 1 + 6', near(pp.digDepthIn, 9.375, 1e-9), String(pp.digDepthIn));
+check('patio slope 1/8 in per ft over 10 ft = 1.25 in', near(pp.slopeDropIn, 1.25, 1e-9), String(pp.slopeDropIn));
+check('patio edge = 12 + 2 x 10 with the house side open', pp.edgeFt === 32 && pp.edgePieces === 4 && pp.spikes === 32, JSON.stringify([pp.edgeFt, pp.edgePieces, pp.spikes]));
+// base: dig area 13 x 10.5 = 136.5 sq ft x 6 in = 2.528 cu yd x 1.2 = 3.03 cu yd
+check('patio base stone with compaction', near(pp.baseCuYd, 3.033, 0.01), String(pp.baseCuYd));
+// pavers: 120 sq ft x 1.1 = 132 sq ft; each 6.125 x 9.125 in with joints -> 340.1, rounded up to 341
+check('patio paver count', pp.pavers === 341, String(pp.pavers));
+check('patio sand bed 120 sq ft x 1 in + 10% = 0.41 cu yd', near(pp.sandCuYd, 0.4074, 0.005), String(pp.sandCuYd));
+check('patio joint sand bags are at least 1', pp.jointSandBags >= 1 && pp.jointSandBags < 6, String(pp.jointSandBags));
+const ps = patioSteps(patBase, pp, { inch: (n) => n + ' in', ft: (n) => n + ' ft' });
+check('patio steps are ordered, dig before base before pavers',
+  ps.findIndex((s) => /^Excavate/.test(s)) < ps.findIndex((s) => /crushed stone base/.test(s)) &&
+  ps.findIndex((s) => /crushed stone base/.test(s)) < ps.findIndex((s) => /^Lay the/.test(s)));
+const pc = patioPlan({ ...patBase, type: 'concrete', baseIn: 4 });
+check('patio slab dig depth = 4 + 4', pc.digDepthIn === 8);
+check('patio slab concrete = 120 sq ft x 4 in + 10%', near(pc.concrete!.cuYd, 1.6296, 0.01), String(pc.concrete!.cuYd));
+check('patio slab control joints every 10 ft', pc.controlJointSpacingFt === 10 && pc.controlJoints === 1, String(pc.controlJoints));
+const pgv = patioPlan({ ...patBase, type: 'gravel', baseIn: 4 });
+check('patio gravel dig depth = 2 + 4', pgv.digDepthIn === 6);
+check('patio gravel fabric covers the dig area', near(pgv.fabricSqFt, 136.5, 1e-9));
+check('patio without house has full edge', patioPlan({ ...patBase, againstHouse: false }).edgeFt === 44);
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('All checks passed');

@@ -1,0 +1,3 @@
+* New Patio build plan: pavers, concrete slab or gravel
+* Gives the dig depth, drainage slope, materials list and an ordered step-by-step plan
+* Cross-section drawing of the layers, in imperial or metric
