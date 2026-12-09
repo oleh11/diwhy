@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { planGraph, neighbors, turnAt, type Graph, type GNode, type Fit, type NodeKind } from '../calc/pipeplan';
 import Field, { SelectField, num } from './Field';
 import ShareButton from './Share';
+import ExportPdfButton from './ExportPdf';
 import { usePersisted, useSettings, readStore, writeStore } from '../settings';
 import { fmtFt, FT_PER_M } from '../units';
 
@@ -527,7 +528,17 @@ export default function PipePlanCalc() {
         </tbody>
       </table>
       {plan.warnings.map((w) => <div key={w} className="err" style={{ marginTop: 8 }}>{w}</div>)}
-      <ShareButton title="Pipe plan" text={summary} />
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+        <ShareButton title="Pipe plan" text={summary} />
+        <ExportPdfButton name={name.trim() || 'Pipe plan'} build={async () => {
+          const { buildPipePlanPdf } = await import('../pdf/pipePlanPdf');
+          return buildPipePlanPdf({
+            name: name.trim() || 'Pipe plan', graph: g, kinds: plan.kinds, edgeFt: plan.edgeFt, items: plan.items, warnings: plan.warnings,
+            pipeFt: plan.pipeFt, sticks: plan.sticks, photo, cols: COLS, rows, fmt: (ft: number) => fmtFt(ft, metric, 1),
+            squareText: `Each grid square is ${fmtFt(cellFt, metric, 2)}`, stickText: `${sticks[stickId]} ${unit}`, waste,
+          });
+        }} />
+      </div>
       <div className="warn">
         A planning aid: fittings use up some pipe at each joint, so cut to the Pipe cut tool, not these lengths. Add a
         union next to anything you may need to replace, and check local code for valve and support requirements.

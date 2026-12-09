@@ -4,6 +4,7 @@ import { SelectField } from './Field';
 import { StairsDiagram } from './Diagrams';
 import StairsDetail from './StairsDetail';
 import ShareButton from './Share';
+import ExportPdfButton from './ExportPdf';
 import { usePersisted, useSettings } from '../settings';
 import { fmtIn, parseLen } from '../units';
 
@@ -70,7 +71,31 @@ export default function StairsCalc() {
               </table>
             </>
           )}
-          <ShareButton title="Stairs" text={`Stairs: ${r.risers} risers of ${f(r.riser)}, ${r.treads} treads of ${f(tread)}, total run ${f(r.runIn)}, total rise ${f(R!)} (DiWHY)`} />
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+            <ShareButton title="Stairs" text={`Stairs: ${r.risers} risers of ${f(r.riser)}, ${r.treads} treads of ${f(tread)}, total run ${f(r.runIn)}, total rise ${f(R!)} (DiWHY)`} />
+            {d && (
+              <ExportPdfButton name={`Stairs ${r.risers} risers`} build={async () => {
+                const { buildStairsPdf } = await import('../pdf/stairsPdf');
+                return buildStairsPdf({
+                  s: d, f,
+                  summary: `${r.risers} risers of ${f(r.riser)}, ${r.treads} treads of ${f(tread)}. Total rise ${f(R!)}, total run ${f(r.runIn)}, stringer about ${f(r.stringerIn)} along the slope at ${r.angleDeg.toFixed(1)} degrees.`,
+                  rows: [
+                    ['Framing square marks', `${f(d.riser)} and ${f(tread)}`],
+                    ['Bottom (first) riser', `${f(d.firstRiser)} (${f(d.riser)} less the ${f(thick)} tread)`],
+                    ['Every other riser', f(d.riser)],
+                    ['Tread', f(tread)],
+                    ['Cut angles', `${d.angleDeg.toFixed(1)} deg from level, ${d.plumbAngleDeg.toFixed(1)} deg from plumb`],
+                    ['Throat (wood left under the notch)', `${f(d.throat)} on a 2x12${d.throatOk ? '' : `, under the ${f(MIN_THROAT_IN)} minimum`}`],
+                    ['Board needed', `2x12, ${f(d.boardLenIn)} long, so buy ${d.stockFt} ft`],
+                  ],
+                  checks: [
+                    `Riser ${r.riserOk ? 'within' : 'over'} the ${f(MAX_RISER_IN)} limit. Tread ${r.treadOk ? 'meets' : 'under'} the ${f(MIN_TREAD_IN)} minimum. 2 x riser + tread = ${f(r.comfort)} (${r.comfortOk ? 'comfortable' : 'steep or shallow'}).`,
+                  ],
+                  note: 'Limits shown are the US residential code (IRC): riser at most 7-3/4 in, tread at least 10 in. Your local code may differ, and it also sets headroom, handrails and landing rules.',
+                });
+              }} />
+            )}
+          </div>
         </>
       ) : (
         <div className="err">{metric ? 'Enter the total rise in millimetres, like 2700.' : 'Enter the total rise like 108 or 107 1/2.'}</div>

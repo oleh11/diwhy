@@ -20,6 +20,7 @@ Pick from dropdowns, type only the measurements you actually have, and get the a
 <li>Drag points on a grid with your finger to lay out a pipe route, then tap to add valves, caps, tees and bends</li>
 <li>Trace over a photo of the wall or room: set its scale from something you can measure, and the lengths follow. The photo stays on your phone</li>
 <li>Save pipe plans under a name and open them again later</li>
+<li>Export the pipe plan, patio plan and stair stringer details to a PDF you can save or print</li>
 <li>Get a parts list: pipe lengths, elbows, tees, valves, caps and couplings</li>
 </ul>
 

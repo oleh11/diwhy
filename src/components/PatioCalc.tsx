@@ -2,6 +2,7 @@ import { patioPlan, patioSteps, recommendedBaseIn, type PatioType, type Climate,
 import Field, { SelectField, num, allPositive } from './Field';
 import { PatioDiagram } from './Diagrams';
 import ShareButton from './Share';
+import ExportPdfButton from './ExportPdf';
 import { usePersisted, useSettings } from '../settings';
 import { toFt, fmtFt, fmtIn, sizeIn, fmtCuYd, fmtSqFt } from '../units';
 
@@ -123,7 +124,20 @@ export default function PatioCalc() {
           <ol className="steps">
             {steps.map((s, n) => <li key={n}>{s}</li>)}
           </ol>
-          <ShareButton title="Patio plan" text={summary} />
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+            <ShareButton title="Patio plan" text={summary} />
+            <ExportPdfButton name={`Patio plan ${len} x ${wid} ${unit}`} build={async () => {
+              const { buildPatioPdf } = await import('../pdf/patioPdf');
+              return buildPatioPdf({
+                title: `Patio: ${len} x ${wid} ${unit}, ${TYPES.find((t) => t.value === type)!.label.toLowerCase()}`,
+                summary: `Dig ${d(p.digDepthIn)}. ${fmtSqFt(p.areaSqFt, metric)} patio, ${d(base)} compacted base, surface falls ${d(p.slopeDropIn)} across the width.`,
+                layers: p.layers.map((l) => ({ cls: layerCls[l.id], inches: l.inches, label: `${layerName[l.id]} ${d(l.inches)}` })),
+                dig: d(p.digDepthIn), slope: `${slopeNote} away from the house`, restraint: type !== 'concrete',
+                materials: p.materials.map((m) => [m.label.trim(), q(m)] as [string, string]), steps,
+                note: 'Typical figures: 4 to 6 in compacted base (8 in for clay with severe winters), 1 in sand bed, 4 in slab. Local frost depth, soil and building code vary, so use a deeper base where the ground freezes or drains poorly, and check permits. Quantities are estimates.',
+              });
+            }} />
+          </div>
         </>
       ) : (
         <div className="err">Enter the length and width in {metric ? 'metres' : 'feet'}.</div>

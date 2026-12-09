@@ -1,0 +1,3 @@
+* Export to PDF from the Pipe plan, Patio plan and Stairs tools
+* The PDF has the drawing, parts or materials list and the notes, ready to save, share or print
+* PDFs are made on your phone and nothing is uploaded
